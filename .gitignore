@@ -1,0 +1,32 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+target/
+dist/
+/backend/src/main/resources/static/
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Editors and operating systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 10xDevs course materials and local agent tooling: keep on disk, never redistribute.
+# Note: `git clean -x` or `-X` would delete these files.
+/.agents/
+/.claude/
+/CLAUDE.md
+/.10x-cli.json
+/skills-lock.json
+/context/archive/README.md
+/context/changes/README.md
+/context/foundation/README.md

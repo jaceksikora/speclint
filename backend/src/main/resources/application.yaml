@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: speclint
+  config:
+    # Local development only: reads the git-ignored .env in the repository root.
+    import: "optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:speclint}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks it.
+      ddl-auto: validate
+
+server:
+  port: ${PORT:8080}

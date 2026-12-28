@@ -1,0 +1,8 @@
+*
+!backend/
+!frontend/
+**/node_modules/
+**/target/
+**/dist/
+**/.env*
+backend/src/main/resources/static/
