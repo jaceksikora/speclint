@@ -39,6 +39,7 @@ This section goes beyond the standard hand-off format, which can name only one s
 | Backend | Java 25, Spring Boot 4.2.1, Spring AI 2.1.1, Maven Wrapper, Spring Web, Spring Security, Spring Data JPA, PostgreSQL, Flyway, Bean Validation |
 | Authentication | Google Sign-In (OAuth2 / OpenID Connect), server-side sessions, no local passwords |
 | Frontend | React, strict TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide, React Router, TanStack Query, Oxlint (the Vite template's default) |
+| AI provider | Anthropic Claude API, Claude Haiku 5.5 (`claude-haiku-5-5`), set through configuration. Sonnet 5.6 is the first alternative if Haiku misses the PRD's accuracy targets. Spending limit: $5 a month. |
 | Architecture | Modular monolith, one Git repository, one production deployment; Spring Boot serves the compiled React application |
 | Testing | JUnit Jupiter, AssertJ, Mockito, Testcontainers, Spring MockMvc, Playwright for critical workflows, a limited number of Vitest tests |
 | AI evaluation | Separate Python module with pytest, pandas and scikit-learn. Java runs the production analysis pipeline on the datasets and exports JSON; Python calculates and reports the metrics. Evaluation datasets stay independent. |

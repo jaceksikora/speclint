@@ -337,9 +337,9 @@ Each user has a personal account and signs in to reach their own review history 
 
 ## Open Questions
 
-1. **Which AI provider will process stories?** Owner: user. Resolve before implementing the analysis.
-2. **How long does the provider retain submitted content, and is that acceptable?** Owner: user. Resolve before choosing the provider, and before anyone submits a non-synthetic story.
-3. **What are the operating costs, including repeated evaluation runs, and what monthly spending limit applies?** Owner: user. Resolve before implementing the analysis.
+1. **Which AI provider will process stories?** Resolved 2026-12-30: Anthropic (Claude API), using Claude Haiku 5.5. The model stays configurable.
+2. **How long does the provider retain submitted content, and is that acceptable?** Resolved 2026-12-30: accepted for this demo. Anthropic deletes API inputs and outputs within 30 days, but can keep content flagged for policy violations for up to 2 years ([policy](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)). Only synthetic, public or approved anonymised stories may be submitted.
+3. **What are the operating costs, including repeated evaluation runs, and what monthly spending limit applies?** Resolved 2026-12-30: spending stays minimal because this is a demo. The limit is $5 a month, with prepaid credits and auto-reload off. Estimated cost is about $0.0025 per analysis, to be checked against actual usage.
 4. **Are the severity weights and the accuracy and repeatability targets right?** Owner: user. Calibrate on the separate development examples, then confirm on the golden dataset before release.
 5. **Are the cost estimates (30-60 minutes of discussion, 1-2 days of rework) accurate?** Owner: user. Initial assumptions; does not block release.
 6. **Are the draft rule definitions and examples right?** Owner: user. Confirm before labelling the golden dataset.
