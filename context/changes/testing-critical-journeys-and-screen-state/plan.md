@@ -359,7 +359,7 @@ No database change. The backend and frontend ship in one image. A tab opened bef
 - [x] 3.6 After a mismatch, or a 401 or 403 that reveals a different account, a message says that the account has changed and the review was not submitted — 2531fae
 - [x] 3.7 Backend checks pass with Docker running: `.\mvnw.cmd verify` — 2531fae
 - [x] 3.8 Frontend checks pass: `npm test`, `npm run lint`, `npm run build` — 2531fae
-- [x] 3.9 `test-plan.md` §6.1 is filled in, and §3 Phases 4 and 5 are still `not started`
+- [x] 3.9 `test-plan.md` §6.1 is filled in, and §3 Phases 4 and 5 are still `not started` — 27e7039
 - [x] 3.11 The message is not shown after sign-out or once the user submits a new review — 2531fae
 
 #### Manual
