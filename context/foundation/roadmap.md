@@ -43,7 +43,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | --- | --- | --- | --- | --- | --- |
 | F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | done |
 | S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | done |
-| S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | in-progress |
+| S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | done |
 | S-03 | saved-review-history | find and reopen their own saved reviews | S-02 | FR-011, FR-012 | proposed |
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
 | S-05 | trusted-review-results | rely on findings that meet the accuracy and repeatability targets | S-02 | FR-003, FR-004, FR-005, US-01 | blocked |
@@ -117,7 +117,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Is the estimated cost per analysis right? Check it on the first live analyses. — Owner: user. Block: no.
 - **Risk:** This is the heaviest slice. Response validation, the timeout, usage limits and keeping story text out of logs must ship with the first live analysis, because adding them later would expose cost and privacy. Saving waits for S-03 to keep the slice contained.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-03: Saved review history
 
@@ -243,3 +243,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 - **S-01: user can sign in with Google, reach a private start page and sign out; signed-out visitors to a protected page are sent to sign-in** — Archived 2026-12-30 → `context/archive/2026-12-30-google-sign-in/`. Lesson: —.
 - **F-01: (foundation) the current app skeleton runs with its database at a public HTTPS address, and a passing CI run gates each deployment** — Archived 2026-12-30 → `context/archive/2026-12-30-deployed-app-skeleton/`. Lesson: —.
+- **S-02: user can read the privacy notice, paste a user story and see its quality score, findings and score breakdown, clearly marked as not saved** — Archived 2026-12-30 → `context/archive/2026-12-30-first-scored-review/`. Lesson: —.
