@@ -50,11 +50,13 @@ function rule(
 /** Answers only the review request. Everything else behaves like a signed-in session. */
 const analyze = vi.fn<(init?: RequestInit) => Promise<Response>>()
 let signedIn = true
+let userCheckFails = false
 let email = 'analyst@example.com'
 
 beforeEach(() => {
   vi.stubEnv('TZ', 'Europe/Warsaw')
   signedIn = true
+  userCheckFails = false
   email = 'analyst@example.com'
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     if (path === '/api/analyses') {
@@ -63,6 +65,9 @@ beforeEach(() => {
     if (path === '/api/auth/logout') {
       signedIn = false
       return new Response(null, { status: 204 })
+    }
+    if (userCheckFails) {
+      return new Response(null, { status: 500 })
     }
     return signedIn
       ? Response.json({ email })
@@ -99,6 +104,13 @@ const type = (text: string) => fireEvent.change(input(), { target: { value: text
 function submit(text = STORY) {
   type(text)
   fireEvent.click(button('Review story'))
+}
+
+/** Keeps the next review running until the test answers it. */
+function holdAnswer() {
+  let answer: (response: Response) => void = () => {}
+  analyze.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+  return (response: Response) => answer(response)
 }
 
 function failure(status: number, code: string, retryAt?: string) {
@@ -148,6 +160,21 @@ test('sends one request for a double click and shows progress', async () => {
   expect((await screen.findByText(/Review complete/)).getAttribute('role')).toBe('status')
   expect(analyze).toHaveBeenCalledTimes(1)
   expect(analyze.mock.calls[0]?.[0]?.body).toBe(JSON.stringify({ story: STORY }))
+})
+
+test('locks the story while its review runs, so the result matches the text', async () => {
+  const answer = holdAnswer()
+  await openPage()
+  submit()
+
+  await screen.findByText(/Reviewing your story/)
+  // fireEvent.change ignores readOnly, so check the property itself.
+  expect(input().readOnly).toBe(true)
+
+  answer(Response.json(REVIEW))
+  expect(await screen.findByText('75 / 100')).toBeDefined()
+  expect(input().readOnly).toBe(false)
+  expect(input().value).toBe(STORY)
 })
 
 test('shows the full result and treats AI text as plain text', async () => {
@@ -247,6 +274,27 @@ test('hides the old error as soon as the story is edited', async () => {
   expect(analyze.mock.calls[1]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY }))
 })
 
+test('keeps the edited story and hides the old result when a new review fails', async () => {
+  analyze
+    .mockResolvedValueOnce(Response.json(REVIEW))
+    .mockResolvedValueOnce(failure(503, 'AI_UNAVAILABLE'))
+    .mockResolvedValueOnce(Response.json({ ...REVIEW, score: 90 }))
+  await openPage()
+  submit()
+  await screen.findByText('75 / 100')
+  submit(EDITED_STORY)
+
+  expect((await screen.findByRole('alert')).textContent).toContain('Message for AI_UNAVAILABLE.')
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+  expect(input().value).toBe(EDITED_STORY)
+
+  fireEvent.click(button('Try again'))
+  expect(await screen.findByText('90 / 100')).toBeDefined()
+  expect(analyze).toHaveBeenCalledTimes(3)
+  expect(analyze.mock.calls[2]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY }))
+})
+
 test.each(['USER_LIMIT', 'PRODUCT_LIMIT'])('shows the local retry time for %s', async (code) => {
   analyze.mockResolvedValue(failure(429, code, '2027-01-06T00:00:00Z'))
   await openPage()
@@ -276,6 +324,56 @@ test('leads to sign-in when the session has ended', async () => {
 
   expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
   await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+})
+
+test('shows nothing from the review when the session ends during a new review', async () => {
+  analyze.mockResolvedValueOnce(Response.json(REVIEW)).mockImplementationOnce(async () => {
+    signedIn = false
+    return new Response(null, { status: 401 })
+  })
+  await openPage()
+  submit()
+  await screen.findByText('75 / 100')
+  submit(EDITED_STORY)
+
+  expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
+  expect(screen.queryByLabelText('User story')).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('keeps the story when a review is refused but the user is still signed in', async () => {
+  analyze
+    .mockResolvedValueOnce(new Response(null, { status: 403 }))
+    .mockResolvedValueOnce(Response.json(REVIEW))
+  await openPage()
+  submit()
+
+  expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong')
+  expect(screen.getByText('Signed in as analyst@example.com')).toBeDefined()
+  expect(input().value).toBe(STORY)
+
+  fireEvent.click(button('Try again'))
+  expect(await screen.findByText('75 / 100')).toBeDefined()
+})
+
+test("keeps the story when a review is refused and the session can't be checked", async () => {
+  analyze
+    .mockImplementationOnce(async () => {
+      userCheckFails = true
+      return new Response(null, { status: 401 })
+    })
+    .mockResolvedValueOnce(Response.json(REVIEW))
+  await openPage()
+  submit()
+
+  expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong')
+  expect(input().value).toBe(STORY)
+
+  userCheckFails = false
+  fireEvent.click(button('Try again'))
+  expect(await screen.findByText('75 / 100')).toBeDefined()
 })
 
 test('fails at once when offline and sends again only after a click', async () => {
@@ -338,4 +436,27 @@ test('forgets the story when another user signs in from another tab', async () =
   expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
   expect(input().value).toBe('')
   expect(screen.queryByText('75 / 100')).toBeNull()
+})
+
+test('never shows a late result to another user who signed in from another tab', async () => {
+  const answer = holdAnswer()
+  const { queryClient } = await openPage()
+  submit()
+  await screen.findByText(/Reviewing your story/)
+
+  email = 'other@example.com'
+  void queryClient.invalidateQueries()
+  await screen.findByText('Signed in as other@example.com')
+  expect(queryClient.getMutationCache().getAll()).toHaveLength(1)
+
+  answer(Response.json(REVIEW))
+  // The empty cache shows that the late answer has been processed.
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+  expect(input().value).toBe('')
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+
+  analyze.mockResolvedValueOnce(Response.json({ ...REVIEW, score: 90 }))
+  submit(EDITED_STORY)
+  expect(await screen.findByText('90 / 100')).toBeDefined()
 })

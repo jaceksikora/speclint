@@ -325,27 +325,27 @@ No database change. The backend and frontend ship in one image. A tab opened bef
 
 #### Automated
 
-- [x] 1.1 Both new tests fail before the fix because the old result or error is still visible
-- [x] 1.2 Frontend tests pass: `npm test`
-- [x] 1.3 Lint passes: `npm run lint`, or the Docker command in `README.md`
-- [x] 1.4 Type check and build pass: `npm run build`
+- [x] 1.1 Both new tests fail before the fix because the old result or error is still visible — fc68e26
+- [x] 1.2 Frontend tests pass: `npm test` — fc68e26
+- [x] 1.3 Lint passes: `npm run lint`, or the Docker command in `README.md` — fc68e26
+- [x] 1.4 Type check and build pass: `npm run build` — fc68e26
 
 #### Manual
 
-- [x] 1.5 The result note is clear and matches what the screen does
+- [x] 1.5 The result note is clear and matches what the screen does — fc68e26
 
 ### Phase 2: Protect late responses, recovery and session changes
 
 #### Automated
 
-- [ ] 2.1 Each new test fails when the behaviour it protects is temporarily removed, and the removal is reverted
-- [ ] 2.2 Frontend tests pass three times in a row: `npm test`
-- [ ] 2.3 No fixed waits were added, and no production file changed
-- [ ] 2.4 Lint, type check and build pass: `npm run lint`, `npm run build`
+- [x] 2.1 Each new test fails when the behaviour it protects is temporarily removed, and the removal is reverted
+- [x] 2.2 Frontend tests pass three times in a row: `npm test`
+- [x] 2.3 No fixed waits were added, and no production file changed
+- [x] 2.4 Lint, type check and build pass: `npm run lint`, `npm run build`
 
 #### Manual
 
-- [ ] 2.5 The test names describe the user risk clearly
+- [x] 2.5 The test names describe the user risk clearly
 
 ### Phase 3: Keep the displayed and submitting account the same
 
