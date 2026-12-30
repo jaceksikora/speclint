@@ -18,9 +18,13 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest
+/** Checks only the shared web rules, so it loads no product controllers. */
+@WebMvcTest(controllers = WebConfigTests.NoController.class)
 @Import({ SecurityConfig.class, SpaWebConfig.class })
 class WebConfigTests {
+
+	static class NoController {
+	}
 
 	@Autowired
 	private MockMvc mvc;

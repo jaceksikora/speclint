@@ -356,31 +356,31 @@ Every push to `main` deploys to Railway. If Phases 1-3 are pushed early, analysi
 
 #### Automated
 
-- [x] 2.1 `.\mvnw.cmd verify` passes in `backend/`, both without an API key and with a made-up production key in the environment
-- [x] 2.2 A fake-server test checks the sent model, token limit, effort, schema, system prompt and JSON-encoded story
-- [x] 2.3 Tests cover a completed, refused, cut-off, empty and malformed answer, and errors 400, 401, 402, 429 (busy and spending cap), 500 and 529
-- [x] 2.4 Tests show that a hanging and a slowly arriving answer both stop at the configured time, after exactly one request
-- [x] 2.5 A configuration test checks the production values: 60 seconds, 0 retries, `claude-haiku-5-5`, 8,000 tokens and Anthropic's address
-- [x] 2.6 A guard test shows that the full application under test uses the fake key and the unreachable address, and fake-server tests still pass
-- [x] 2.7 With a missing, empty or placeholder key, the analyzer sends no request
-- [x] 2.8 Injection tests show that a story can't alter the system prompt or schema, and that a response with an added rule, score or severity is rejected
-- [x] 2.9 Marker words in the story, prompt, AI response, API key and provider error message never appear in the logs, on success or on any failure
-- [x] 2.10 Tests show that a rejected request, a bad key, missing credit and each validation failure can be told apart in the logs
-- [x] 2.11 The built image starts with a 512 MB memory limit
+- [x] 2.1 `.\mvnw.cmd verify` passes in `backend/`, both without an API key and with a made-up production key in the environment — 9beb1c5
+- [x] 2.2 A fake-server test checks the sent model, token limit, effort, schema, system prompt and JSON-encoded story — 9beb1c5
+- [x] 2.3 Tests cover a completed, refused, cut-off, empty and malformed answer, and errors 400, 401, 402, 429 (busy and spending cap), 500 and 529 — 9beb1c5
+- [x] 2.4 Tests show that a hanging and a slowly arriving answer both stop at the configured time, after exactly one request — 9beb1c5
+- [x] 2.5 A configuration test checks the production values: 60 seconds, 0 retries, `claude-haiku-5-5`, 8,000 tokens and Anthropic's address — 9beb1c5
+- [x] 2.6 A guard test shows that the full application under test uses the fake key and the unreachable address, and fake-server tests still pass — 9beb1c5
+- [x] 2.7 With a missing, empty or placeholder key, the analyzer sends no request — 9beb1c5
+- [x] 2.8 Injection tests show that a story can't alter the system prompt or schema, and that a response with an added rule, score or severity is rejected — 9beb1c5
+- [x] 2.9 Marker words in the story, prompt, AI response, API key and provider error message never appear in the logs, on success or on any failure — 9beb1c5
+- [x] 2.10 Tests show that a rejected request, a bad key, missing credit and each validation failure can be told apart in the logs — 9beb1c5
+- [x] 2.11 The built image starts with a 512 MB memory limit — 9beb1c5
 
 ### Phase 3: API and safeguards
 
 #### Automated
 
-- [ ] 3.1 `.\mvnw.cmd verify` passes in `backend/`, including the V3 migration on a real PostgreSQL
-- [ ] 3.2 Tests cover a successful review, 401 when signed out, 403 without a CSRF token and every error code above
-- [ ] 3.3 Input tests cover empty, blank, 5,000 and 5,001 characters, and rejected input uses no allowance and never reaches the analyzer
-- [ ] 3.4 Limit tests cover the 20th and 21st analysis per user, the 100th and 101st across the product, and the last moment before and first moment of a new UTC day
-- [ ] 3.5 Parallel submissions by one user start exactly one analysis, and parallel users can't exceed the product limit
-- [ ] 3.6 Tests show that failed analyses count, that a user can retry after a failure, and that an abandoned analysis stops blocking after 90 seconds
-- [ ] 3.7 `WebConfigTests` keeps all its existing checks, and no class in `com.speclint.review` is public
-- [ ] 3.8 Tests with two users show separate allowances and that one user's running analysis doesn't block the other
-- [ ] 3.9 A marker word in the story never appears in the logs, the database, the session or error responses, including for a story that is too long and for unreadable JSON
+- [x] 3.1 `.\mvnw.cmd verify` passes in `backend/`, including the V3 migration on a real PostgreSQL
+- [x] 3.2 Tests cover a successful review, 401 when signed out, 403 without a CSRF token and every error code above
+- [x] 3.3 Input tests cover empty, blank, 5,000 and 5,001 characters, and rejected input uses no allowance and never reaches the analyzer
+- [x] 3.4 Limit tests cover the 20th and 21st analysis per user, the 100th and 101st across the product, and the last moment before and first moment of a new UTC day
+- [x] 3.5 Parallel submissions by one user start exactly one analysis, and parallel users can't exceed the product limit
+- [x] 3.6 Tests show that failed analyses count, that a user can retry after a failure, and that an abandoned analysis stops blocking after 90 seconds
+- [x] 3.7 `WebConfigTests` keeps all its existing checks, and no class in `com.speclint.review` is public
+- [x] 3.8 Tests with two users show separate allowances and that one user's running analysis doesn't block the other
+- [x] 3.9 A marker word in the story never appears in the logs, the database, the session or error responses, including for a story that is too long and for unreadable JSON
 
 ### Phase 4: Frontend and end-to-end verification
 
