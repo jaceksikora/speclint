@@ -40,7 +40,8 @@ final class AnalysisParser {
 		JsonNode analyzable = root.path("analyzable");
 		require(analyzable.isBoolean(), Reason.WRONG_STRUCTURE);
 		JsonNode evaluations = root.path("evaluations");
-		boolean hasEvaluations = !evaluations.isMissingNode() && !evaluations.isNull();
+		require(!evaluations.isMissingNode(), Reason.MISSING_EVALUATIONS);
+		boolean hasEvaluations = !evaluations.isNull();
 		if (!analyzable.booleanValue()) {
 			require(!hasEvaluations, Reason.UNEXPECTED_EVALUATIONS);
 			return new NotARequirement(text(root, "rejectionReason"));

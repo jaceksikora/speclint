@@ -158,6 +158,11 @@ class AnalysisParserTests {
 		assertRejected(completeAnalysis().replace("\"rejectionReason\": null, ", ""), Reason.INVALID_REJECTION_REASON);
 	}
 
+	@Test
+	void rejectsANonAnalyzableTextWithoutTheEvaluationsField() {
+		assertRejected("{\"analyzable\": false, \"rejectionReason\": \"MARKER\"}", Reason.MISSING_EVALUATIONS);
+	}
+
 	/** Also checks that nothing from the response can reach a log through the exception. */
 	private static void assertRejected(String response, Reason reason) {
 		InvalidAnalysisException thrown = catchThrowableOfType(InvalidAnalysisException.class,
