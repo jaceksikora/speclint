@@ -42,7 +42,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
 | F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | planning |
-| S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | in-progress |
+| S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | done |
 | S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | proposed |
 | S-03 | saved-review-history | find and reopen their own saved reviews | S-02 | FR-011, FR-012 | proposed |
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
@@ -104,7 +104,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Who creates the Google sign-in credentials, and for which addresses? — Owner: user. Block: no.
 - **Risk:** Sign-in can work locally and still fail behind the host's HTTPS proxy, so repeat the check on the public address once F-01 lands. FR-015 needs no work, because the product has no local passwords.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-02: First scored review
 
@@ -237,3 +237,5 @@ Foundations below assume these are present and do NOT re-scaffold them.
 ## Milestone History
 
 ## Done
+
+- **S-01: user can sign in with Google, reach a private start page and sign out; signed-out visitors to a protected page are sent to sign-in** — Archived 2026-12-30 → `context/archive/2026-12-30-google-sign-in/`. Lesson: —.
