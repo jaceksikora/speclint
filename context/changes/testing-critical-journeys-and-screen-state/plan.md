@@ -351,16 +351,16 @@ No database change. The backend and frontend ship in one image. A tab opened bef
 
 #### Automated
 
-- [x] 3.1 The new backend and frontend tests fail before the fix for the expected reason
-- [x] 3.2 An account mismatch triggers no AI call
-- [x] 3.3 An account mismatch consumes no usage quota for either account, and the 20th daily analysis is still available afterwards
-- [x] 3.4 The account used for a review always comes from the session, whatever ID the request contains
-- [x] 3.5 After a mismatch, the previous user's email, text and result are gone, even if the user check fails
-- [x] 3.6 After a mismatch, or a 401 or 403 that reveals a different account, a message says that the account has changed and the review was not submitted
-- [x] 3.7 Backend checks pass with Docker running: `.\mvnw.cmd verify`
-- [x] 3.8 Frontend checks pass: `npm test`, `npm run lint`, `npm run build`
-- [ ] 3.9 `test-plan.md` §6.1 is filled in, and §3 Phases 4 and 5 are still `not started`
-- [x] 3.11 The message is not shown after sign-out or once the user submits a new review
+- [x] 3.1 The new backend and frontend tests fail before the fix for the expected reason — 2531fae
+- [x] 3.2 An account mismatch triggers no AI call — 2531fae
+- [x] 3.3 An account mismatch consumes no usage quota for either account, and the 20th daily analysis is still available afterwards — 2531fae
+- [x] 3.4 The account used for a review always comes from the session, whatever ID the request contains — 2531fae
+- [x] 3.5 After a mismatch, the previous user's email, text and result are gone, even if the user check fails — 2531fae
+- [x] 3.6 After a mismatch, or a 401 or 403 that reveals a different account, a message says that the account has changed and the review was not submitted — 2531fae
+- [x] 3.7 Backend checks pass with Docker running: `.\mvnw.cmd verify` — 2531fae
+- [x] 3.8 Frontend checks pass: `npm test`, `npm run lint`, `npm run build` — 2531fae
+- [x] 3.9 `test-plan.md` §6.1 is filled in, and §3 Phases 4 and 5 are still `not started`
+- [x] 3.11 The message is not shown after sign-out or once the user submits a new review — 2531fae
 
 #### Manual
 

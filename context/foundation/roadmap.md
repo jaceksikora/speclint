@@ -141,7 +141,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Parallel with:** S-05, S-07, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - How should the screen show that a score belongs to an earlier text? Today the old score stays without a note after the text is edited. (Finding F7 from S-02) — Owner: user. Block: no.
+  - How should the screen show that a score belongs to an earlier text? — Resolved 2026-12-30: hide the previous result after an edit until a new review completes. Built in Phase 1 of `test-plan.md`, before this slice. (Finding F7 from S-02) — Owner: user. Block: no.
 - **Risk:** Comparison is on the PRD's always-preserve list, so it comes before the smaller management features. A failed re-check must never change the last saved version.
 - **Status:** proposed
 
