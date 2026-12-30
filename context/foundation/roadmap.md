@@ -41,8 +41,8 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | ready |
-| S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | ready |
+| F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | planning |
+| S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | in-progress |
 | S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | proposed |
 | S-03 | saved-review-history | find and reopen their own saved reviews | S-02 | FR-011, FR-012 | proposed |
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
@@ -89,7 +89,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Does the hosting account get unrestricted outbound network access? Sign-in and the AI provider both need it. — Owner: user. Block: no.
   - Does the app stay within the free plan's memory limit? — Owner: user. Block: no.
 - **Risk:** `infrastructure.md` lists memory limits, blocked deployments and restricted network access as risks. They are cheaper to find with an empty app than after the analysis is built.
-- **Status:** ready
+- **Status:** planning
 
 ## Slices
 
@@ -104,7 +104,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - Who creates the Google sign-in credentials, and for which addresses? — Owner: user. Block: no.
 - **Risk:** Sign-in can work locally and still fail behind the host's HTTPS proxy, so repeat the check on the public address once F-01 lands. FR-015 needs no work, because the product has no local passwords.
-- **Status:** ready
+- **Status:** in-progress
 
 ### S-02: First scored review
 
