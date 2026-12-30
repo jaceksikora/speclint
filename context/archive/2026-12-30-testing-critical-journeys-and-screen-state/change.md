@@ -1,10 +1,10 @@
 ---
 change_id: testing-critical-journeys-and-screen-state
 title: Testing critical journeys and screen state
-status: impl_reviewed
+status: archived
 created: 2026-12-30
 updated: 2026-12-30
-archived_at: null
+archived_at: 2026-12-30T15:09:28Z
 ---
 
 ## Notes
