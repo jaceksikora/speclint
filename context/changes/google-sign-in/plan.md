@@ -214,6 +214,15 @@ The app uses about 350 MB on Railway before this change. Measure it again after 
 - Requirements: FR-001, FR-014, FR-015 and Access Control in `context/foundation/prd.md`
 - Open infrastructure checks: `context/changes/deployed-app-skeleton/change.md`
 
+## Accepted Risks
+
+The user postponed these checks on 2026-12-30. They have not passed, so they stay unchecked below.
+
+| Check | Risk accepted | What is known | When to check |
+| --- | --- | --- | --- |
+| 3.6 Cancelling at Google | A real cancellation might not show the expected message | A simulated cancellation returns to `/sign-in?error`, locally and on the public site | Before the project is submitted |
+| 3.8 External user access | People who are not listed as test users, such as a course reviewer, may be unable to sign in | Not tested. The Google app stays in Testing, and no decision on publishing has been made | Before anyone else needs access |
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -238,14 +247,14 @@ The app uses about 350 MB on Railway before this change. Measure it again after 
 
 #### Automated
 
-- [ ] 3.1 Railway runs the pushed commit
-- [ ] 3.2 After deployment, the public page returns 200 and `/api/me` returns 401 when signed out
-- [ ] 3.3 The sign-in address on the public site redirects to Google with an `https://` return address
+- [x] 3.1 Railway runs the pushed commit — cab5a19
+- [x] 3.2 After deployment, the public page returns 200 and `/api/me` returns 401 when signed out — cab5a19
+- [x] 3.3 The sign-in address on the public site redirects to Google with an `https://` return address — cab5a19
 
 #### Manual
 
-- [ ] 3.4 The user can sign in and out locally with a real Google account
-- [ ] 3.5 The user can sign in and out at the public address
+- [x] 3.4 The user can sign in and out locally with a real Google account — cab5a19
+- [x] 3.5 The user can sign in and out at the public address — cab5a19
 - [ ] 3.6 Cancelling at Google returns to the sign-in page with a message
-- [ ] 3.7 Railway memory use after sign-in stays below 512 MB
+- [x] 3.7 Railway memory use after sign-in stays below 512 MB — cab5a19
 - [ ] 3.8 External user access is tested and the user's decision on publishing is recorded
