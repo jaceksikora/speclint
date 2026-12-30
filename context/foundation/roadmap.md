@@ -41,7 +41,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | planning |
+| F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | done |
 | S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | done |
 | S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | in-progress |
 | S-03 | saved-review-history | find and reopen their own saved reviews | S-02 | FR-011, FR-012 | proposed |
@@ -89,7 +89,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Does the hosting account get unrestricted outbound network access? Sign-in and the AI provider both need it. — Owner: user. Block: no.
   - Does the app stay within the free plan's memory limit? — Owner: user. Block: no.
 - **Risk:** `infrastructure.md` lists memory limits, blocked deployments and restricted network access as risks. They are cheaper to find with an empty app than after the analysis is built.
-- **Status:** planning
+- **Status:** done
 
 ## Slices
 
@@ -242,3 +242,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 ## Done
 
 - **S-01: user can sign in with Google, reach a private start page and sign out; signed-out visitors to a protected page are sent to sign-in** — Archived 2026-12-30 → `context/archive/2026-12-30-google-sign-in/`. Lesson: —.
+- **F-01: (foundation) the current app skeleton runs with its database at a public HTTPS address, and a passing CI run gates each deployment** — Archived 2026-12-30 → `context/archive/2026-12-30-deployed-app-skeleton/`. Lesson: —.

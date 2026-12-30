@@ -1,10 +1,10 @@
 ---
 change_id: deployed-app-skeleton
 title: Deploy the app skeleton to a public HTTPS address
-status: implemented
+status: archived
 created: 2026-12-30
 updated: 2026-12-30
-archived_at: null
+archived_at: 2026-12-30T13:24:56Z
 ---
 
 ## Notes
