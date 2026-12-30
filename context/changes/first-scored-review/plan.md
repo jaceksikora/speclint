@@ -346,27 +346,27 @@ Every push to `main` deploys to Railway. If Phases 1-3 are pushed early, analysi
 
 #### Automated
 
-- [x] 1.1 `.\mvnw.cmd verify` passes in `backend/`
-- [x] 1.2 Scoring tests cover 100, 0, each rule's own penalty, several findings under one rule, and not applicable rules
-- [x] 1.3 A test checks that the rule set has exactly ten rules with the PRD's severities and that their points add up to 100
-- [x] 1.4 Validation tests cover a valid response, the "not a requirement" outcome and every rejection listed above
-- [x] 1.5 Rule, validation and scoring classes import nothing from Spring, HTTP or Anthropic
+- [x] 1.1 `.\mvnw.cmd verify` passes in `backend/` — dd37ef2
+- [x] 1.2 Scoring tests cover 100, 0, each rule's own penalty, several findings under one rule, and not applicable rules — dd37ef2
+- [x] 1.3 A test checks that the rule set has exactly ten rules with the PRD's severities and that their points add up to 100 — dd37ef2
+- [x] 1.4 Validation tests cover a valid response, the "not a requirement" outcome and every rejection listed above — dd37ef2
+- [x] 1.5 Rule, validation and scoring classes import nothing from Spring, HTTP or Anthropic — dd37ef2
 
 ### Phase 2: AI integration
 
 #### Automated
 
-- [ ] 2.1 `.\mvnw.cmd verify` passes in `backend/`, both without an API key and with a made-up production key in the environment
-- [ ] 2.2 A fake-server test checks the sent model, token limit, effort, schema, system prompt and JSON-encoded story
-- [ ] 2.3 Tests cover a completed, refused, cut-off, empty and malformed answer, and errors 400, 401, 402, 429 (busy and spending cap), 500 and 529
-- [ ] 2.4 Tests show that a hanging and a slowly arriving answer both stop at the configured time, after exactly one request
-- [ ] 2.5 A configuration test checks the production values: 60 seconds, 0 retries, `claude-haiku-5-5`, 8,000 tokens and Anthropic's address
-- [ ] 2.6 A guard test shows that the full application under test uses the fake key and the unreachable address, and fake-server tests still pass
-- [ ] 2.7 With a missing, empty or placeholder key, the analyzer sends no request
-- [ ] 2.8 Injection tests show that a story can't alter the system prompt or schema, and that a response with an added rule, score or severity is rejected
-- [ ] 2.9 Marker words in the story, prompt, AI response, API key and provider error message never appear in the logs, on success or on any failure
-- [ ] 2.10 Tests show that a rejected request, a bad key, missing credit and each validation failure can be told apart in the logs
-- [ ] 2.11 The built image starts with a 512 MB memory limit
+- [x] 2.1 `.\mvnw.cmd verify` passes in `backend/`, both without an API key and with a made-up production key in the environment
+- [x] 2.2 A fake-server test checks the sent model, token limit, effort, schema, system prompt and JSON-encoded story
+- [x] 2.3 Tests cover a completed, refused, cut-off, empty and malformed answer, and errors 400, 401, 402, 429 (busy and spending cap), 500 and 529
+- [x] 2.4 Tests show that a hanging and a slowly arriving answer both stop at the configured time, after exactly one request
+- [x] 2.5 A configuration test checks the production values: 60 seconds, 0 retries, `claude-haiku-5-5`, 8,000 tokens and Anthropic's address
+- [x] 2.6 A guard test shows that the full application under test uses the fake key and the unreachable address, and fake-server tests still pass
+- [x] 2.7 With a missing, empty or placeholder key, the analyzer sends no request
+- [x] 2.8 Injection tests show that a story can't alter the system prompt or schema, and that a response with an added rule, score or severity is rejected
+- [x] 2.9 Marker words in the story, prompt, AI response, API key and provider error message never appear in the logs, on success or on any failure
+- [x] 2.10 Tests show that a rejected request, a bad key, missing credit and each validation failure can be told apart in the logs
+- [x] 2.11 The built image starts with a 512 MB memory limit
 
 ### Phase 3: API and safeguards
 

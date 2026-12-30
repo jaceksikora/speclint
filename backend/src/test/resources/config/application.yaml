@@ -1,0 +1,6 @@
+# Overrides the main settings in every full-application test, so a real API key on the machine is never used.
+spring:
+  ai:
+    anthropic:
+      base-url: http://127.0.0.1:1
+      api-key: test-key
