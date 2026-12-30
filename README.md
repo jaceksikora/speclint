@@ -97,6 +97,31 @@ docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal spe
 Google sign-in doesn't work in this local container, because only the port 5173 address is registered
 with Google. Use the development setup to test sign-in.
 
+## Deployment
+
+The app runs on Railway at <https://speclint-production.up.railway.app>, next to a private PostgreSQL
+service. Platform details are in [`infrastructure.md`](context/foundation/infrastructure.md).
+
+The `speclint` service needs these variables:
+
+| Variable | Value |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | References to the PostgreSQL service |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud Console |
+
+Railway sets `PORT` itself. Don't set it by hand.
+
+To deploy:
+
+1. In the service settings, check that `main` is the deployment branch and that automatic deployment and
+   **Wait for CI** are on.
+2. Push to `main`. Railway should build the Dockerfile after CI passes, and Flyway applies new migrations
+   at startup.
+3. Check that the active deployment shows the pushed commit. Then open the public address and sign in.
+
+Build and application logs are on each deployment's page in Railway. To undo a bad release, roll back to
+an earlier deployment there. A rollback does not reverse database migrations.
+
 ## Configuration
 
 | Variable | Default | Purpose |
