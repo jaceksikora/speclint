@@ -16,6 +16,15 @@ export function ReviewForm() {
   const tooLong = story.length > MAX_STORY_LENGTH
   const validStory = story.trim() !== '' && !tooLong
 
+  function edit(text: string) {
+    setStory(text)
+    // The old result or error describes the previous text. Resetting a running review would
+    // skip its onSettled and block every later submission.
+    if (!review.isPending && !submitting.current) {
+      review.reset()
+    }
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     // The ref also stops a second click that arrives before the page has updated.
@@ -46,7 +55,7 @@ export function ReviewForm() {
           <Textarea
             id="story"
             value={story}
-            onChange={(event) => setStory(event.target.value)}
+            onChange={(event) => edit(event.target.value)}
             readOnly={review.isPending}
             autoComplete="off"
             aria-invalid={tooLong}

@@ -35,7 +35,7 @@ export function ReviewResult({ review }: { review: Review }) {
         </dl>
         <p className="text-sm text-muted-foreground">
           A score of 100 only means that no violations were detected. It doesn't certify that a story
-          is ready. This result disappears when you leave or reload the page.
+          is ready. This result disappears when you edit the story, or leave or reload the page.
         </p>
       </div>
 

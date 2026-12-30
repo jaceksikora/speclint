@@ -7,6 +7,7 @@ import { AppRoutes } from '@/app/AppRoutes'
 import type { Review } from '@/features/review/review'
 
 const STORY = 'As a clerk, I want to print an invoice.'
+const EDITED_STORY = 'As a clerk, I want to print an invoice as a PDF.'
 
 const REVIEW: Review = {
   score: 75,
@@ -202,6 +203,48 @@ test.each([
   expect(await screen.findByText('75 / 100')).toBeDefined()
   expect(screen.queryByRole('alert')).toBeNull()
   expect(analyze).toHaveBeenCalledTimes(2)
+})
+
+test('hides the old result as soon as the story is edited', async () => {
+  analyze
+    .mockResolvedValueOnce(Response.json(REVIEW))
+    .mockResolvedValueOnce(Response.json({ ...REVIEW, score: 90 }))
+  await openPage()
+  submit()
+  await screen.findByRole('region', { name: 'Review result' })
+
+  type(EDITED_STORY)
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+  expect(input().value).toBe(EDITED_STORY)
+
+  // The same text again is still a new edit, so the old result stays hidden.
+  type(STORY)
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+
+  submit(EDITED_STORY)
+  expect(await screen.findByText('90 / 100')).toBeDefined()
+  expect(screen.getByText('Review complete. Score: 90 out of 100.')).toBeDefined()
+  expect(screen.queryByText('75 / 100')).toBeNull()
+})
+
+test('hides the old error as soon as the story is edited', async () => {
+  analyze
+    .mockResolvedValueOnce(failure(503, 'AI_UNAVAILABLE'))
+    .mockResolvedValueOnce(Response.json(REVIEW))
+  await openPage()
+  submit()
+  await screen.findByRole('alert')
+
+  type(EDITED_STORY)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(input().value).toBe(EDITED_STORY)
+
+  fireEvent.click(button('Review story'))
+  expect(await screen.findByText('75 / 100')).toBeDefined()
+  expect(analyze).toHaveBeenCalledTimes(2)
+  expect(analyze.mock.calls[1]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY }))
 })
 
 test.each(['USER_LIMIT', 'PRODUCT_LIMIT'])('shows the local retry time for %s', async (code) => {
