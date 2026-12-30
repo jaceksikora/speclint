@@ -4,7 +4,8 @@ SpecLint reviews user stories against a fixed set of quality rules and gives eac
 deterministic score. Requirements are in [`context/foundation/prd.md`](context/foundation/prd.md),
 and technology decisions are in [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md).
 
-**Status:** users can sign in and out with Google. Story reviews and AI analysis are still to come.
+**Status:** signed-in users can paste a user story and get a score with findings from Claude. Reviews
+aren't saved yet, and the rule definitions are still a draft.
 
 ## Structure
 
@@ -20,7 +21,7 @@ Frontend conventions:
 
 - `src/app/`: application setup and routes
 - `src/pages/`: one component per route
-- `src/features/<feature>/`: code used by one feature, such as `auth`
+- `src/features/<feature>/`: code used by one feature, such as `auth` or `review`
 - `src/components/ui/`: shadcn/ui components
 - `src/lib/`: shared helpers
 - Tests sit next to the code they cover, as `*.test.tsx`.
@@ -108,6 +109,7 @@ The `speclint` service needs these variables:
 |---|---|
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | References to the PostgreSQL service |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From the Google Cloud Console |
+| `ANTHROPIC_API_KEY` | From the Claude Console. Without it, story analysis is off. |
 
 Railway sets `PORT` itself. Don't set it by hand.
 
@@ -133,7 +135,22 @@ an earlier deployment there. A rollback does not reverse database migrations.
 | `DB_PASSWORD` | none | Database password |
 | `GOOGLE_CLIENT_ID` | `not-configured` | Google OAuth client ID |
 | `GOOGLE_CLIENT_SECRET` | `not-configured` | Google OAuth client secret |
+| `ANTHROPIC_API_KEY` | `not-configured` | Claude API key. Every analysis is a paid call. |
 | `PORT` | `8080` | HTTP port of the application |
+
+### Story analysis
+
+Stories are sent to Anthropic's Claude API, so use only synthetic, public or approved anonymised stories.
+SpecLint doesn't store or log them.
+
+- **Limits:** 20 analyses a day for each user and 100 in total, counted from midnight UTC. Failed analyses
+  count too. A user can run one analysis at a time, and each stops after 60 seconds.
+- **Budget:** in the Claude Console, use prepaid credit with auto-reload off. That is the hard spending limit.
+- **Setup:** put the key in `.env`, and in the service variables on Railway. Never commit it. Then restart
+  the backend.
+- **Switching it off:** remove the variable and restart or redeploy.
+
+Automated tests never call the real API, even if a key is set.
 
 ### Google sign-in
 

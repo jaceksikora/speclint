@@ -6,7 +6,7 @@ export interface CurrentUser {
   email: string
 }
 
-const CURRENT_USER_KEY = ['current-user']
+export const CURRENT_USER_KEY = ['current-user']
 
 /** The signed-in user, or null when signed out. Only unexpected failures count as errors. */
 export function useCurrentUser() {
@@ -29,6 +29,8 @@ export function useSignOut() {
       queryClient.setQueryData(CURRENT_USER_KEY, null)
       // Remove everything else the previous user loaded.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== CURRENT_USER_KEY[0] })
+      // A submitted story stays in its mutation until this.
+      queryClient.getMutationCache().clear()
     },
     // The session may already have ended, for example in another tab. Then this leads to sign-in.
     onError: () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),

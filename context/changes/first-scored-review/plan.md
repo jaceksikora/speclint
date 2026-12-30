@@ -372,27 +372,27 @@ Every push to `main` deploys to Railway. If Phases 1-3 are pushed early, analysi
 
 #### Automated
 
-- [x] 3.1 `.\mvnw.cmd verify` passes in `backend/`, including the V3 migration on a real PostgreSQL
-- [x] 3.2 Tests cover a successful review, 401 when signed out, 403 without a CSRF token and every error code above
-- [x] 3.3 Input tests cover empty, blank, 5,000 and 5,001 characters, and rejected input uses no allowance and never reaches the analyzer
-- [x] 3.4 Limit tests cover the 20th and 21st analysis per user, the 100th and 101st across the product, and the last moment before and first moment of a new UTC day
-- [x] 3.5 Parallel submissions by one user start exactly one analysis, and parallel users can't exceed the product limit
-- [x] 3.6 Tests show that failed analyses count, that a user can retry after a failure, and that an abandoned analysis stops blocking after 90 seconds
-- [x] 3.7 `WebConfigTests` keeps all its existing checks, and no class in `com.speclint.review` is public
-- [x] 3.8 Tests with two users show separate allowances and that one user's running analysis doesn't block the other
-- [x] 3.9 A marker word in the story never appears in the logs, the database, the session or error responses, including for a story that is too long and for unreadable JSON
+- [x] 3.1 `.\mvnw.cmd verify` passes in `backend/`, including the V3 migration on a real PostgreSQL — e8fb61f
+- [x] 3.2 Tests cover a successful review, 401 when signed out, 403 without a CSRF token and every error code above — e8fb61f
+- [x] 3.3 Input tests cover empty, blank, 5,000 and 5,001 characters, and rejected input uses no allowance and never reaches the analyzer — e8fb61f
+- [x] 3.4 Limit tests cover the 20th and 21st analysis per user, the 100th and 101st across the product, and the last moment before and first moment of a new UTC day — e8fb61f
+- [x] 3.5 Parallel submissions by one user start exactly one analysis, and parallel users can't exceed the product limit — e8fb61f
+- [x] 3.6 Tests show that failed analyses count, that a user can retry after a failure, and that an abandoned analysis stops blocking after 90 seconds — e8fb61f
+- [x] 3.7 `WebConfigTests` keeps all its existing checks, and no class in `com.speclint.review` is public — e8fb61f
+- [x] 3.8 Tests with two users show separate allowances and that one user's running analysis doesn't block the other — e8fb61f
+- [x] 3.9 A marker word in the story never appears in the logs, the database, the session or error responses, including for a story that is too long and for unreadable JSON — e8fb61f
 
 ### Phase 4: Frontend and end-to-end verification
 
 #### Automated
 
-- [ ] 4.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`, and `.\mvnw.cmd verify` passes in `backend/`
-- [ ] 4.2 Tests cover the notice, the character limit at 5,000 and 5,001, progress, the full result, and each error with retry and the text kept
-- [ ] 4.3 Tests show that a double click sends one request, and that nothing is written to browser storage
-- [ ] 4.4 A test shows that an offline submission fails at once, that reconnecting sends nothing, and that a click on retry sends exactly one request
-- [ ] 4.5 A test shows that the story is gone from the query client after the result arrives and the page closes, and after sign-out
-- [ ] 4.6 A test shows that HTML in a finding appears as plain text
-- [ ] 4.7 The built image serves the React page, and `/api/analyses` returns 401 or 403 when signed out
+- [x] 4.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`, and `.\mvnw.cmd verify` passes in `backend/`
+- [x] 4.2 Tests cover the notice, the character limit at 5,000 and 5,001, progress, the full result, and each error with retry and the text kept
+- [x] 4.3 Tests show that a double click sends one request, and that nothing is written to browser storage
+- [x] 4.4 A test shows that an offline submission fails at once, that reconnecting sends nothing, and that a click on retry sends exactly one request
+- [x] 4.5 A test shows that the story is gone from the query client after the result arrives and the page closes, and after sign-out
+- [x] 4.6 A test shows that HTML in a finding appears as plain text
+- [x] 4.7 The built image serves the React page, and `/api/analyses` returns 401 or 403 when signed out
 - [ ] 4.8 After deployment, CI passes and Railway runs the pushed commit
 
 #### Manual

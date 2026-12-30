@@ -1,0 +1,117 @@
+import { type FormEvent, useRef, useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { ReviewResult } from '@/features/review/ReviewResult'
+import { MAX_STORY_LENGTH, useReviewStory } from '@/features/review/review'
+import { ApiError } from '@/lib/api'
+
+export function ReviewForm() {
+  // The only copy of the story outside the request itself.
+  const [story, setStory] = useState('')
+  const review = useReviewStory()
+  const submitting = useRef(false)
+
+  const tooLong = story.length > MAX_STORY_LENGTH
+  const validStory = story.trim() !== '' && !tooLong
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    // The ref also stops a second click that arrives before the page has updated.
+    if (!validStory || review.isPending || submitting.current) {
+      return
+    }
+    submitting.current = true
+    review.mutate(story, {
+      onSettled: () => {
+        submitting.current = false
+      },
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <form onSubmit={submit} className="flex flex-col items-start gap-4">
+        <div id="privacy-notice" className="w-full rounded-lg border bg-muted/50 p-4 text-sm">
+          <p className="font-medium">Before you submit</p>
+          <p className="mt-1 text-muted-foreground">
+            Your story is sent to an external AI provider. Submit only synthetic, public or approved
+            anonymised stories.
+          </p>
+        </div>
+
+        <div className="flex w-full flex-col gap-2">
+          <Label htmlFor="story">User story</Label>
+          <Textarea
+            id="story"
+            value={story}
+            onChange={(event) => setStory(event.target.value)}
+            readOnly={review.isPending}
+            autoComplete="off"
+            aria-invalid={tooLong}
+            aria-describedby="privacy-notice story-length"
+            className="max-h-96 min-h-40"
+          />
+          <p id="story-length" className="text-sm text-muted-foreground">
+            {formatCount(story.length)} / {formatCount(MAX_STORY_LENGTH)} characters
+          </p>
+          {tooLong && (
+            <p role="alert" className="text-sm text-destructive">
+              The story is too long. Shorten it to {formatCount(MAX_STORY_LENGTH)} characters.
+            </p>
+          )}
+        </div>
+
+        {review.isError && (
+          <div role="alert" className="text-sm">
+            <p className="text-destructive">{describeError(review.error)}</p>
+            <p className="mt-1 text-muted-foreground">There is no score. Your text is still here.</p>
+          </div>
+        )}
+
+        {/* While a review runs, aria-disabled keeps the keyboard focus here, ready for a retry. */}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={!validStory}
+          aria-disabled={review.isPending}
+          className="aria-disabled:opacity-50"
+        >
+          {submitLabel(review.isPending, review.isError)}
+        </Button>
+
+        {/* Always present, because screen readers announce only changes inside it. */}
+        <p role="status" className="text-sm text-muted-foreground empty:hidden">
+          {review.isPending && 'Reviewing your story. This can take up to a minute.'}
+          {review.isSuccess && `Review complete. Score: ${review.data.score} out of 100.`}
+        </p>
+      </form>
+
+      {review.isSuccess && <ReviewResult review={review.data} />}
+    </div>
+  )
+}
+
+function submitLabel(isPending: boolean, isError: boolean) {
+  if (isPending) {
+    return 'Reviewing…'
+  }
+  return isError ? 'Try again' : 'Review story'
+}
+
+function describeError(error: Error) {
+  if (!(error instanceof ApiError)) {
+    return "We couldn't reach SpecLint. Check your connection and try again."
+  }
+  const message = error.userMessage ?? 'Something went wrong. Please try again.'
+  if (!error.retryAt) {
+    return message
+  }
+  const time = error.retryAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+  return `${message} You can try again from ${time}, your local time.`
+}
+
+function formatCount(count: number) {
+  return count.toLocaleString('en')
+}
