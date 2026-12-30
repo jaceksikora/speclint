@@ -357,12 +357,13 @@ test('shows nothing from the review when the session ends during a new review', 
     signedIn = false
     return new Response(null, { status: 401 })
   })
-  await openPage()
+  const { queryClient } = await openPage()
   submit()
   await screen.findByText('75 / 100')
   submit(EDITED_STORY)
 
   expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
   expect(screen.queryByLabelText('User story')).toBeNull()
   expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
   expect(screen.queryByText(/Review complete/)).toBeNull()
@@ -488,10 +489,11 @@ test('never shows a late result to another user who signed in from another tab',
 })
 
 test('refuses a review and clears the old story when the account changed in another tab', async () => {
-  await submitAfterAccountSwitch()
+  const { queryClient } = await submitAfterAccountSwitch()
 
   expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
   expect(screen.getByRole('alert').textContent).toBe(ACCOUNT_NOTICE)
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
   expect(input().value).toBe('')
   expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
   expect(screen.queryByText(/Review complete/)).toBeNull()
@@ -585,6 +587,48 @@ test("keeps the new user's text when the previous user's review is refused late"
 
   answer(failure(409, 'ACCOUNT_CHANGED'))
   // The message shows that the late refusal has reached the screen.
+  expect(await screen.findByText(ACCOUNT_NOTICE)).toBeDefined()
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+  expect(input().value).toBe(EDITED_STORY)
+})
+
+test("does not show an old refusal beside the new user's own review", async () => {
+  const answerOld = holdAnswer()
+  const { queryClient } = await openPage()
+  submit()
+  await screen.findByText(/Reviewing your story/)
+  switchAccount()
+  void queryClient.invalidateQueries()
+  await screen.findByText('Signed in as other@example.com')
+
+  analyze.mockResolvedValueOnce(Response.json({ ...REVIEW, score: 90 }))
+  submit(EDITED_STORY)
+  await screen.findByText('90 / 100')
+  expect(queryClient.getMutationCache().getAll()).toHaveLength(2)
+
+  answerOld(failure(409, 'ACCOUNT_CHANGED'))
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(1))
+  expect(screen.queryByText(ACCOUNT_NOTICE)).toBeNull()
+  expect(screen.getByText('90 / 100')).toBeDefined()
+})
+
+test('keeps new text when an old review is refused after switching away and back', async () => {
+  const answerOld = holdAnswer()
+  const { queryClient } = await openPage()
+  submit()
+  await screen.findByText(/Reviewing your story/)
+  switchAccount()
+  void queryClient.invalidateQueries()
+  await screen.findByText('Signed in as other@example.com')
+  accountId = 1
+  email = 'analyst@example.com'
+  void queryClient.invalidateQueries()
+  await screen.findByText('Signed in as analyst@example.com')
+  type(EDITED_STORY)
+  // An unnecessary user check would now replace the page and lose the text.
+  userCheckFails = true
+
+  answerOld(failure(409, 'ACCOUNT_CHANGED'))
   expect(await screen.findByText(ACCOUNT_NOTICE)).toBeDefined()
   await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
   expect(input().value).toBe(EDITED_STORY)

@@ -129,7 +129,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:**
   - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Owner: user. Block: no.
-- **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both.
+- **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both. Put the account ID in the key of every cached per-user query, so that a new user never sees the previous user's reviews after an account switch. (Finding F2 from the Phase 1 review in `test-plan.md`)
 - **Status:** proposed
 
 ### S-04: Revise and compare

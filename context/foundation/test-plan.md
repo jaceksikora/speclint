@@ -110,7 +110,7 @@ Decided by the user on 2026-12-30. When the user edits a story that already has 
 Decided by the user on 2026-12-30. A review must not run under a different account than the one displayed. Rollout Phase 1 fixes this, before S-03 starts saving reviews to an account.
 
 - **Check:** the page sends the internal account ID that came with the displayed email. The server compares it with the session's account before it validates the story, counts usage or calls the AI provider. The session alone decides whose review it is.
-- **Clearing:** after a refusal, the page clears the previous user's email, text and result at once, even if the new user check fails. A late refusal doesn't clear a page that already shows the new user.
+- **Clearing:** after a refusal, the page clears the previous user's email, text and result at once, even if the new user check fails. A late refusal doesn't clear a newer form or show its message beside a newer review.
 - **Message:** "Your account has changed, so the review was not submitted. The previous text was cleared." It disappears when the user submits a review, signs out or reloads the page.
 
 ### Research Kept for Phases 4 and 5
@@ -140,7 +140,7 @@ The base is small in files but dense in tests. All tests passed locally on 2026-
 | Part | Test files | Tests |
 |---|---|---|
 | Backend | 9 | 158 |
-| Frontend | 2 | 45 |
+| Frontend | 2 | 47 |
 | E2E | 0 | 0 |
 
 | Layer | Tool | Version | Notes |

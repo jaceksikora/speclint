@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 
 import {
   CURRENT_USER_KEY,
@@ -48,11 +49,23 @@ export function isAccountChanged(error: Error | null) {
   return error instanceof ApiError && error.code === 'ACCOUNT_CHANGED'
 }
 
+/** Numbers the submissions, so an old refusal can tell that a newer review has started. */
+let latestSubmission = 0
+
 /** Each call costs money, so only a click may start one. */
 export function useReviewStory() {
   const queryClient = useQueryClient()
   const { showAccountChanged } = useSessionContext()
   const displayedAccount = () => queryClient.getQueryData<CurrentUser | null>(CURRENT_USER_KEY)?.accountId
+  // False once the page has replaced the form that uses this hook.
+  const formShown = useRef(true)
+  useEffect(() => {
+    formShown.current = true
+    return () => {
+      formShown.current = false
+    }
+  }, [])
+
   return useMutation({
     mutationFn: reviewStory,
     retry: false,
@@ -60,14 +73,24 @@ export function useReviewStory() {
     networkMode: 'always',
     // Forget the story as soon as the page closes.
     gcTime: 0,
-    onMutate: () => showAccountChanged(false),
-    onError: async (error, { accountId }) => {
+    onMutate: () => {
+      showAccountChanged(false)
+      latestSubmission += 1
+      return latestSubmission
+    },
+    onError: async (error, { accountId }, submission) => {
+      const explainAccountChange = () => {
+        // Beside a newer review, the message would seem to be about that one.
+        if (submission === latestSubmission) {
+          showAccountChanged(true)
+        }
+      }
       if (isAccountChanged(error)) {
-        // A late refusal must not clear the page if it already shows the new user.
-        if (displayedAccount() === accountId) {
+        // A late refusal must not clear a newer form, whoever it belongs to.
+        if (formShown.current) {
           switchUser(queryClient)
         }
-        showAccountChanged(true)
+        explainAccountChange()
         return
       }
       // The session may have ended. Checking the user again then leads to sign-in.
@@ -75,7 +98,7 @@ export function useReviewStory() {
         await queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY })
         const current = displayedAccount()
         if (current !== undefined && current !== accountId) {
-          showAccountChanged(true)
+          explainAccountChange()
         }
       }
     },

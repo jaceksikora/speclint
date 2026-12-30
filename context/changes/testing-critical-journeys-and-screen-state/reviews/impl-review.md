@@ -41,7 +41,7 @@
   - Tradeoff: More state to track for a rare race.
   - Confidence: MEDIUM — the cause is confirmed in the code, but the fix has not been tried.
   - Blind spot: How often refusals are slow in production is unknown.
-- **Decision**: PENDING
+- **Decision**: FIXED — both cases, each with a test that failed before the fix
 
 ### F2 — Future saved data is not cleared on every account change
 
@@ -51,7 +51,7 @@
 - **Location**: frontend/src/features/auth/session.ts:48-59
 - **Detail**: When the regular user check finds a different account, the form is replaced but other cached data is not cleared. The user check is the only cached query today, so nothing leaks. Once S-03 caches saved reviews, a new user could briefly see the previous user's data.
 - **Fix**: Add a note to S-03 in the roadmap: put the account ID in the key of every per-user query.
-- **Decision**: PENDING
+- **Decision**: FIXED — note added to S-03 in the roadmap
 
 ### F3 — The user check now needs the database and writes to it
 
@@ -61,7 +61,7 @@
 - **Location**: backend/src/main/java/com/speclint/account/CurrentUserController.java:29
 - **Detail**: `GET /api/me` calls `findOrCreate`, which rewrites the account row each time. The plan accepted one small query per check. If the database is down, the first page load shows an error with a retry button, and an open page stays as it is. Reviews already needed the database.
 - **Fix**: Accept it for the MVP's 1-10 users. If it matters later, read the ID first and insert only when it is missing.
-- **Decision**: PENDING
+- **Decision**: ACCEPTED — fine for the MVP's 1-10 users
 
 ### F4 — Two tests check for absence a little early
 
@@ -71,4 +71,4 @@
 - **Location**: frontend/src/features/review/ReviewForm.test.tsx:355, 490
 - **Detail**: The session-end test and the account-switch test make negative checks without first waiting for the empty mutation cache. An automatic resend that came late could go unnoticed. Both tests did fail when their protected behaviour was removed.
 - **Fix**: Wait for the empty mutation cache before those checks, as the neighbouring tests do.
-- **Decision**: PENDING
+- **Decision**: FIXED — both tests now wait
