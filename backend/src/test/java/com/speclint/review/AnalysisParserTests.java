@@ -146,6 +146,18 @@ class AnalysisParserTests {
 		assertRejected("{\"analyzable\": true, \"rejectionReason\": null}", Reason.MISSING_EVALUATIONS);
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "\"MARKER\"", "\"\"", "5", "false", "{\"MARKER\": 1}", "[]" })
+	void rejectsARejectionReasonOnAnAnalyzableStory(String reason) {
+		assertRejected(completeAnalysis().replace("\"rejectionReason\": null", "\"rejectionReason\": " + reason),
+				Reason.INVALID_REJECTION_REASON);
+	}
+
+	@Test
+	void rejectsAnAnalyzableStoryWithoutTheRejectionReasonField() {
+		assertRejected(completeAnalysis().replace("\"rejectionReason\": null, ", ""), Reason.INVALID_REJECTION_REASON);
+	}
+
 	/** Also checks that nothing from the response can reach a log through the exception. */
 	private static void assertRejected(String response, Reason reason) {
 		InvalidAnalysisException thrown = catchThrowableOfType(InvalidAnalysisException.class,
@@ -161,6 +173,10 @@ class AnalysisParserTests {
 		return analysis(Stream.of(Rule.values())
 			.map(rule -> "\"" + rule.id() + "\": " + (rule == changed ? evaluation : PASSED))
 			.collect(Collectors.joining(", ", "{", "}")));
+	}
+
+	private static String completeAnalysis() {
+		return analysis("{" + allRulesPassed() + "}");
 	}
 
 	private static String allRulesPassed() {

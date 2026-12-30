@@ -46,6 +46,7 @@ final class AnalysisParser {
 			return new NotARequirement(text(root, "rejectionReason"));
 		}
 		require(hasEvaluations, Reason.MISSING_EVALUATIONS);
+		require(root.path("rejectionReason").isNull(), Reason.INVALID_REJECTION_REASON);
 		return new Evaluated(evaluations(evaluations));
 	}
 
