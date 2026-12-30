@@ -11,7 +11,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
+import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest
@@ -20,6 +24,9 @@ class WebConfigTests {
 
 	@Autowired
 	private MockMvc mvc;
+
+	@MockitoBean
+	private OAuth2UserService<OidcUserRequest, OidcUser> googleUserService;
 
 	@ParameterizedTest
 	@ValueSource(strings = { "/index.html", "/reviews", "/reviews/42" })

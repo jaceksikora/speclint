@@ -13,6 +13,29 @@ spring:
     hibernate:
       # Flyway owns the schema; Hibernate only checks it.
       ddl-auto: validate
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            # The placeholders let the app start without credentials; only sign-in itself needs real ones.
+            client-id: ${GOOGLE_CLIENT_ID:not-configured}
+            client-secret: ${GOOGLE_CLIENT_SECRET:not-configured}
+            scope: openid,email,profile
+            redirect-uri: "{baseUrl}/api/auth/callback/{registrationId}"
 
 server:
   port: ${PORT:8080}
+  request:
+    header:
+      forwarded:
+        # Railway ends HTTPS before the app, and Spring Boot does not detect Railway by itself.
+        strategy: framework
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        # Explicit because Tomcat sees plain HTTP behind the proxy. Browsers accept it on localhost.
+        secure: true
