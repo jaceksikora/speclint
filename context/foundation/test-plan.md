@@ -219,7 +219,7 @@ Use this for anything the review screen shows or hides after an edit, a late ans
 **Phase 1, screen state consistency (2026-12-30):**
 
 - An edit now clears the old result or error, and a review is refused if the account changed in another tab. Late answers and failed re-checks already worked and now have regression tests.
-- Manual check with two real Google accounts: deferred by the user on 2026-12-30 and still pending. Phase 1 stays `implementing` until it passes.
+- Manual check with two real Google accounts: not run. On 2026-12-30 the user deferred it to roadmap item S-03, which lists the steps. Automated tests cover the same behaviour with simulated accounts.
 
 ## 7. What We Deliberately Don't Test
 

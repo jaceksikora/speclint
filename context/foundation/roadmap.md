@@ -130,6 +130,9 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Owner: user. Block: no.
 - **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both. Put the account ID in the key of every cached per-user query, so that a new user never sees the previous user's reviews after an account switch. (Finding F2 from the Phase 1 review in `test-plan.md`)
+- **Pending check to complete here:** account switch with two real Google accounts. Not run yet; the user deferred it to this slice on 2026-12-30. S-03 is not done until it passes. (Check 3.10 of change `testing-critical-journeys-and-screen-state`)
+  - Steps: turn paid calls off with `ANTHROPIC_API_KEY=not-configured`. Sign in as A in tab A. In tab B, sign out and sign in as B. Within 60 seconds of loading tab A, submit a synthetic story there.
+  - Expected in tab A: B's email, an empty form, and the message that the account has changed and the review was not submitted.
 - **Status:** proposed
 
 ### S-04: Revise and compare

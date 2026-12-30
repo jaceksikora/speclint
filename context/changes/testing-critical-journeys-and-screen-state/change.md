@@ -9,6 +9,6 @@ archived_at: null
 
 ## Notes
 
-- **Pending:** manual check 3.10 (account switch with two real Google accounts). Deferred by the user on 2026-12-30. It has not been run, so don't mark it as passed.
+- **Pending:** manual check 3.10 (account switch with two real Google accounts). Deferred by the user on 2026-12-30 until S-03, and tracked there in `context/foundation/roadmap.md`. It has not been run, so don't mark it as passed.
 
 <!-- Free-form notes for this change: links, ad-hoc context, decisions that don't belong in research/frame/plan. -->
