@@ -26,10 +26,10 @@ Phases 1-3 and the Phase 4 code are implemented, reviewed and committed locally.
 Before deploying:
 
 - [x] Local analyses of a complete story, nearly 5,000 characters, a non-requirement and a story containing instructions (4.9-4.11). Six of at most 20 calls are used; see `live-check.md`.
-- [ ] The user confirms that the keyboard and readability check included the result view (4.12). The form passed.
-- [ ] The Claude account has prepaid credit and auto-reload is off.
-- [ ] `ANTHROPIC_API_KEY` is set on Railway, and `ANTHROPIC_LOG` is not.
-- [ ] The user approves the push. Anyone with a Google account can then sign in and use up to 100 analyses a day in total.
+- [x] The user checked the form and the result view by keyboard and in a desktop browser (4.12).
+- [x] The Claude account has prepaid credit and auto-reload is off.
+- [x] `ANTHROPIC_API_KEY` is set on Railway, and `ANTHROPIC_LOG` is not.
+- [x] The user approved the push. Anyone with a Google account can then sign in and use up to 100 analyses a day in total.
 
 After deploying:
 
