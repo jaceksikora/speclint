@@ -222,17 +222,17 @@ The app uses about 350 MB on Railway before this change. Measure it again after 
 
 #### Automated
 
-- [x] 1.1 `.\mvnw.cmd verify` passes in `backend/`
-- [x] 1.2 Tests cover `/api/me` signed in and signed out, sign-out, and a change request rejected without a CSRF token
-- [x] 1.3 Tests show that two sign-ins by one Google user create one account, and that two users get separate accounts
-- [x] 1.4 A test shows that forwarded HTTPS headers produce an `https://` redirect address
+- [x] 1.1 `.\mvnw.cmd verify` passes in `backend/` — 8060edf
+- [x] 1.2 Tests cover `/api/me` signed in and signed out, sign-out, and a change request rejected without a CSRF token — 8060edf
+- [x] 1.3 Tests show that two sign-ins by one Google user create one account, and that two users get separate accounts — 8060edf
+- [x] 1.4 A test shows that forwarded HTTPS headers produce an `https://` redirect address — 8060edf
 
 ### Phase 2: Screens
 
 #### Automated
 
-- [ ] 2.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`
-- [ ] 2.2 Tests cover the signed-out redirect, the signed-in start page, the load error with retry, and sign-out
+- [x] 2.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`
+- [x] 2.2 Tests cover the signed-out redirect, the signed-in start page, the load error with retry, and sign-out
 
 ### Phase 3: Real Google check
 

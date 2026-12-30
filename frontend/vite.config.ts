@@ -11,7 +11,8 @@ export default defineConfig({
   },
   server: {
     // Same-origin API calls in development, as in production.
-    proxy: { '/api': 'http://localhost:8080' },
+    // Keeping the original host makes Google return users to this dev server.
+    proxy: { '/api': { target: 'http://localhost:8080', changeOrigin: false } },
   },
   test: {
     environment: 'jsdom',
