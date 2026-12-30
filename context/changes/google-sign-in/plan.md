@@ -231,8 +231,8 @@ The app uses about 350 MB on Railway before this change. Measure it again after 
 
 #### Automated
 
-- [x] 2.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`
-- [x] 2.2 Tests cover the signed-out redirect, the signed-in start page, the load error with retry, and sign-out
+- [x] 2.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/` — f4f22ff
+- [x] 2.2 Tests cover the signed-out redirect, the signed-in start page, the load error with retry, and sign-out — f4f22ff
 
 ### Phase 3: Real Google check
 

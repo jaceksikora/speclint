@@ -4,7 +4,7 @@ SpecLint reviews user stories against a fixed set of quality rules and gives eac
 deterministic score. Requirements are in [`context/foundation/prd.md`](context/foundation/prd.md),
 and technology decisions are in [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md).
 
-**Status:** project setup only. Sign-in, AI analysis and all product features are still to come.
+**Status:** users can sign in and out with Google. Story reviews and AI analysis are still to come.
 
 ## Structure
 
@@ -20,6 +20,7 @@ Frontend conventions:
 
 - `src/app/`: application setup and routes
 - `src/pages/`: one component per route
+- `src/features/<feature>/`: code used by one feature, such as `auth`
 - `src/components/ui/`: shadcn/ui components
 - `src/lib/`: shared helpers
 - Tests sit next to the code they cover, as `*.test.tsx`.
@@ -93,6 +94,9 @@ To run it against the local database:
 docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal speclint
 ```
 
+Google sign-in doesn't work in this local container, because only the port 5173 address is registered
+with Google. Use the development setup to test sign-in.
+
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -102,4 +106,20 @@ docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal spe
 | `DB_NAME` | `speclint` | Database name |
 | `DB_USER` | none | Database user |
 | `DB_PASSWORD` | none | Database password |
+| `GOOGLE_CLIENT_ID` | `not-configured` | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | `not-configured` | Google OAuth client secret |
 | `PORT` | `8080` | HTTP port of the application |
+
+### Google sign-in
+
+The application starts without Google credentials, but sign-in then fails. To set it up:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/), create an OAuth client of type
+   **Web application** with these authorized redirect URIs:
+   - `http://localhost:5173/api/auth/callback/google`
+   - `https://speclint-production.up.railway.app/api/auth/callback/google`
+2. Put the client ID and secret in `.env`, and in the service variables on Railway. Never commit them.
+3. Restart the backend.
+
+Only the `openid`, `email` and `profile` scopes are requested. While the Google app is in **Testing**,
+add each person who needs to sign in as a test user.

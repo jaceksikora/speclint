@@ -96,10 +96,21 @@ test('signing out sends the CSRF token, clears cached data and returns to sign-i
 
 test('keeps the user signed in and explains when signing out fails', async () => {
   fetchMock.mockResolvedValueOnce(signedIn()).mockResolvedValueOnce(status(500))
+  fetchMock.mockResolvedValue(signedIn())
   renderAt('/')
 
   fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
   expect((await screen.findByRole('alert')).textContent).toContain("couldn't sign you out")
   expect(screen.getByText('Signed in as analyst@example.com')).toBeDefined()
+})
+
+test('returns to sign-in when another tab has already signed the user out', async () => {
+  fetchMock.mockResolvedValueOnce(signedIn()).mockResolvedValueOnce(status(403))
+  fetchMock.mockResolvedValue(status(401))
+  renderAt('/')
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+  expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
 })

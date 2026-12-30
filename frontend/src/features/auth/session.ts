@@ -30,6 +30,8 @@ export function useSignOut() {
       // Remove everything else the previous user loaded.
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== CURRENT_USER_KEY[0] })
     },
+    // The session may already have ended, for example in another tab. Then this leads to sign-in.
+    onError: () => queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY }),
   })
 }
 
