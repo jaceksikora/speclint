@@ -395,14 +395,14 @@ Every push to `main` deploys to Railway. If Phases 1-3 are pushed early, analysi
 - [x] 4.5 A test shows that the story is gone from the query client after the result arrives and the page closes, and after sign-out — 3ab95c5
 - [x] 4.6 A test shows that HTML in a finding appears as plain text — 3ab95c5
 - [x] 4.7 The built image serves the React page, and `/api/analyses` returns 401 or 403 when signed out — 3ab95c5
-- [ ] 4.8 After deployment, CI passes and Railway runs the pushed commit
+- [x] 4.8 After deployment, CI passes and Railway runs the pushed commit — 7f68736
 
 #### Manual
 
-- [x] 4.9 The live check stays within 20 calls, and its results are recorded
-- [x] 4.10 Real reviews of the synthetic stories are valid, and each finishes within 30 seconds
-- [x] 4.11 The story containing instructions still gets its known violations reported, or the analysis is rejected
-- [x] 4.12 The review screen works by keyboard and is readable in a desktop browser
-- [ ] 4.13 A real review works at the public address, which proves that Railway can reach Anthropic
-- [ ] 4.14 Railway memory use after a real review stays below 512 MB
-- [ ] 4.15 Railway logs contain no story text after the public review
+- [x] 4.9 The live check stays within 20 calls, and its results are recorded — eead99a
+- [x] 4.10 Real reviews of the synthetic stories are valid, and each finishes within 30 seconds — eead99a
+- [x] 4.11 The story containing instructions still gets its known violations reported, or the analysis is rejected — eead99a
+- [x] 4.12 The review screen works by keyboard and is readable in a desktop browser — 7f68736
+- [x] 4.13 A real review works at the public address, which proves that Railway can reach Anthropic — 7f68736
+- [x] 4.14 Railway memory use after a real review stays below 512 MB — 7f68736
+- [x] 4.15 Railway logs contain no story text after the public review — 7f68736

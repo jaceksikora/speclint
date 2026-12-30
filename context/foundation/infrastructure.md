@@ -110,7 +110,7 @@ Upgrading to the $5 plan would have solved most of this, but nobody had decided 
 
 | Risk | Source | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| App runs out of memory at 0.5 GB | Devil's advocate | H | H | Run the image locally with a 512 MB limit now and again after adding sign-in and AI. Lower `MaxRAMPercentage` if needed. Fallback: Hobby. |
+| **Open:** app runs out of memory at 0.5 GB | Devil's advocate | H | H | Measured on 2026-12-30: 462-473 MB after two production reviews, but with a 1 GB limit. With a 512 MB limit, only the start was tested. **Before the trial ends**, run the image with a 512 MB limit and do several reviews in a row. Lower `MaxRAMPercentage` if needed. Fallback: Hobby. |
 | Connection pool prevents sleep and uses up the credit | Devil's advocate | H | M | Let the pool release idle connections (`minimum-idle: 0` with a short `idle-timeout`), then confirm in Railway that both services sleep. |
 | Trial credit runs out before 10 January | Pre-mortem | M | H | Check usage daily during the trial. Upgrade to Hobby if less than $2 remains before submission. |
 | Free deployments blocked during the day | Research finding | M | H | Deploy the skeleton early to find out. Do not leave a deployment for the last day. Fallback: Hobby. |

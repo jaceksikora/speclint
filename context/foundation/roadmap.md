@@ -221,6 +221,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 5. **Are the cost estimates (30-60 minutes of discussion, 1-2 days of rework) accurate?** — Owner: user. Initial assumptions; does not block release. Block: none.
 6. **Are the draft rule definitions and examples right?** — Owner: user. Confirm before labelling the golden dataset. Block: S-05.
 7. **Are the initial limits right (60-second timeout, 20 analyses per user and 100 in total per day, 8-word and 4-word copy detection)?** — Owner: user. Check against test results before release. Block: none.
+8. **Does the app run reliably with 512 MB of memory?** — Owner: user. Verify before the Railway trial ends, because the Free plan allows 0.5 GB. Production used 462-473 MB after two reviews, with a 1 GB limit. See the risk register in `infrastructure.md`. Block: none.
 
 ## Parked
 

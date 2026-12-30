@@ -159,22 +159,22 @@ The database starts empty. To undo everything, delete the Railway project, which
 
 #### Automated
 
-- [ ] 1.1 The public address returns 200 over HTTPS and serves the SpecLint page
-- [ ] 1.2 `/api/anything` on the public address returns 401
-- [ ] 1.3 The deployment logs show the migration applied on PostgreSQL 18, with no errors
+- [x] 1.1 The public address returns 200 over HTTPS and serves the SpecLint page — 7f68736
+- [x] 1.2 `/api/anything` on the public address returns 401 — 7f68736
+- [x] 1.3 The deployment logs show the migration applied on PostgreSQL 18, with no errors — 7f68736
 
 #### Manual
 
-- [ ] 1.4 The page opens in the user's browser
-- [ ] 1.5 Railway shows a Full Trial and memory use below 512 MB
+- [x] 1.4 The page opens in the user's browser — 7f68736
+- [x] 1.5 Railway shows a Full Trial and memory use below 512 MB — 7f68736
 
 ### Phase 2: Confirm automatic deployment
 
 #### Automated
 
-- [ ] 2.1 After the push, the public address still returns 200 and `/api/anything` returns 401
+- [x] 2.1 After the push, the public address still returns 200 and `/api/anything` returns 401 — cab5a19
 
 #### Manual
 
-- [ ] 2.2 Railway shows the deployment waiting for CI, then deploying after CI passes
-- [ ] 2.3 The remaining trial credit is visible and the user knows where to check it
+- [x] 2.2 Railway shows the deployment waiting for CI, then deploying after CI passes — cab5a19
+- [x] 2.3 The remaining trial credit is visible and the user knows where to check it — cab5a19

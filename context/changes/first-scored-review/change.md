@@ -13,7 +13,7 @@ S-02 from @context/foundation/roadmap.md
 
 ### State on 2026-12-30
 
-Phases 1-3 and the Phase 4 code are implemented, reviewed and committed locally. Nothing is pushed or deployed. The status is `impl_reviewed`, but Phase 4 isn't finished.
+All four phases are done, and commit `7f68736` runs in production. Every step in the plan is ticked. The Phase 4 release steps are reviewed too.
 
 | Work | Commit |
 |---|---|
@@ -25,7 +25,7 @@ Phases 1-3 and the Phase 4 code are implemented, reviewed and committed locally.
 
 Before deploying:
 
-- [x] Local analyses of a complete story, nearly 5,000 characters, a non-requirement and a story containing instructions (4.9-4.11). Six of at most 20 calls are used; see `live-check.md`.
+- [x] Local analyses of a complete story, nearly 5,000 characters, a non-requirement and a story containing instructions (4.9-4.11). Eight of at most 20 calls are used, including two in production; see `live-check.md`.
 - [x] The user checked the form and the result view by keyboard and in a desktop browser (4.12).
 - [x] The Claude account has prepaid credit and auto-reload is off.
 - [x] `ANTHROPIC_API_KEY` is set on Railway, and `ANTHROPIC_LOG` is not.
@@ -33,15 +33,15 @@ Before deploying:
 
 After deploying:
 
-- [ ] CI passes and Railway runs the pushed commit (4.8).
-- [ ] A real review works at the public address (4.13).
-- [ ] Memory stays below 512 MB (4.14). It was about 360 MB before the AI library was added.
-- [ ] Railway logs contain no story text (4.15).
+- [x] CI passes and Railway runs the pushed commit, `7f68736` (4.8).
+- [x] A real review works at the public address (4.13).
+- [x] Memory stays below 512 MB (4.14). It was 462-473 MB after two reviews, so little is spare.
+- [x] Railway logs contain no story text (4.15).
 
 Before archiving:
 
-- [ ] Results are recorded in `live-check.md` and in the F-01 notes, and the open steps in 4.8-4.15 are ticked in the plan.
-- [ ] The Phase 4 release steps are reviewed.
-- [ ] F-01 (`deployed-app-skeleton`) is closed with the same deployment.
+- [x] Results are recorded in `live-check.md` and in the F-01 notes, and 4.8-4.15 are ticked in the plan.
+- [x] The Phase 4 release steps are reviewed. See `reviews/impl-review.md`.
+- [x] All F-01 (`deployed-app-skeleton`) steps are ticked. Archive F-01 first, because S-02 depends on it.
 
 Moved to later slices: the `low` and `medium` effort comparison and repeatability (S-05), and review finding F7 (S-03 and S-04).

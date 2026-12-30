@@ -2,9 +2,8 @@
 # Implementation Review: First Scored Review
 
 - **Plan**: context/changes/first-scored-review/plan.md
-- **Scope**: Phases 1-3 in full, and the Phase 4 code (steps 4.1-4.7)
-- **Reviewed phases**: 1, 2, 3
-- **Not reviewed**: Phase 4 live check, deployment and manual checks (4.8-4.15), which are still open
+- **Scope**: All four phases. The Phase 4 release steps (4.8-4.15) were reviewed after deployment; see the end of this report
+- **Reviewed phases**: 1, 2, 3, 4
 - **Commits**: dd37ef2, c753c7c, 9beb1c5, 3ad37e4, e8fb61f, 3ab95c5
 - **Date**: 2026-12-30
 - **Verdict**: NEEDS ATTENTION
@@ -120,3 +119,27 @@ Checks after the fixes, same day: `mvnw verify` passed (152 tests, in a scratch 
 - **Detail**: The plan's validation list lacks the two rules added at the user's request in c753c7c and 3ad37e4. A frontend test uses a wrong title and severity for SPEC-008.
 - **Fix**: Add the two rules to the plan and correct the test data.
 - **Decision**: FIXED. Both validation rules are in the plan, and the test data matches the PRD.
+
+## Phase 4 release review
+
+Date: 2026-12-30. Production commit: `7f68736`. **Verdict: PASS**, with three observations that don't block closing the change.
+
+| Plan requirement | Evidence | Result |
+|---|---|---|
+| At most 20 paid calls, results recorded | 8 calls, about $0.009, in `live-check.md` | PASS |
+| Prepaid credit, auto-reload off, key set by the user | Confirmed by the user. The key is on Railway, and `ANTHROPIC_LOG` isn't | PASS |
+| Push only after approval | Approved by the user before the push | PASS |
+| CI passes before deployment | Last job passed at 13:16:21 UTC, and the build started at 13:16:30 | PASS |
+| Migration V3 | Applied without errors on PostgreSQL 18.7 | PASS |
+| Railway reaches Anthropic | Two real reviews, 8.5 s and 7.0 s | PASS |
+| Memory below 512 MB | 462-473 MB after the reviews | PASS, with little to spare |
+| No story text in the logs | No marker in the app or HTTP logs, and no story text in any app line | PASS |
+| README covers the variable, limits and switching off | Checked | PASS |
+
+### Observations
+
+- **R1: the README overstates who is kept out.** It says to add each person who needs to sign in as a test user. F6 found that Google doesn't enforce this for the scopes SpecLint uses. Correct the README with the next change. OPEN.
+- **R2: the Claude API key isn't sealed on Railway.** `infrastructure.md` recommends sealing it, but the CLI can still read it. The user can seal it in the dashboard. Check the Google client secret too. OPEN.
+- **R3: some manual testing steps have no recorded result.** These are going offline, reloading, and pressing Back after sign-out. Automated tests cover the offline case and clearing the story on sign-out. Reloading and Back have no test of their own. They aren't acceptance criteria. OPEN.
+
+The 512 MB limit is an open risk in `infrastructure.md` and roadmap question 8.
