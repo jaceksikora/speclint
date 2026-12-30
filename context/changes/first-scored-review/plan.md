@@ -77,6 +77,8 @@ Turn a JSON response into a validated, scored result. No Spring, HTTP or AI call
 - NOT_APPLICABLE for SPEC-002, 003, 004 or 006
 - a blank explanation, recommendation or rejection reason
 - evaluations together with `analyzable: false`, or no evaluations with `analyzable: true`
+- `analyzable: true` unless `rejectionReason` is present and null (added after Phase 1 at the user's request)
+- `analyzable: false` unless `evaluations` is present and null (added after Phase 2 at the user's request)
 
 `InvalidAnalysisException` carries a fixed reason code and no response text.
 
@@ -386,13 +388,13 @@ Every push to `main` deploys to Railway. If Phases 1-3 are pushed early, analysi
 
 #### Automated
 
-- [x] 4.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`, and `.\mvnw.cmd verify` passes in `backend/`
-- [x] 4.2 Tests cover the notice, the character limit at 5,000 and 5,001, progress, the full result, and each error with retry and the text kept
-- [x] 4.3 Tests show that a double click sends one request, and that nothing is written to browser storage
-- [x] 4.4 A test shows that an offline submission fails at once, that reconnecting sends nothing, and that a click on retry sends exactly one request
-- [x] 4.5 A test shows that the story is gone from the query client after the result arrives and the page closes, and after sign-out
-- [x] 4.6 A test shows that HTML in a finding appears as plain text
-- [x] 4.7 The built image serves the React page, and `/api/analyses` returns 401 or 403 when signed out
+- [x] 4.1 `npm run lint`, `npm test` and `npm run build` pass in `frontend/`, and `.\mvnw.cmd verify` passes in `backend/` — 3ab95c5
+- [x] 4.2 Tests cover the notice, the character limit at 5,000 and 5,001, progress, the full result, and each error with retry and the text kept — 3ab95c5
+- [x] 4.3 Tests show that a double click sends one request, and that nothing is written to browser storage — 3ab95c5
+- [x] 4.4 A test shows that an offline submission fails at once, that reconnecting sends nothing, and that a click on retry sends exactly one request — 3ab95c5
+- [x] 4.5 A test shows that the story is gone from the query client after the result arrives and the page closes, and after sign-out — 3ab95c5
+- [x] 4.6 A test shows that HTML in a finding appears as plain text — 3ab95c5
+- [x] 4.7 The built image serves the React page, and `/api/analyses` returns 401 or 403 when signed out — 3ab95c5
 - [ ] 4.8 After deployment, CI passes and Railway runs the pushed commit
 
 #### Manual

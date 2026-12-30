@@ -38,23 +38,30 @@ class StoryAnalyzer {
 
 	private final boolean available;
 
-	StoryAnalyzer(AnthropicChatModel chatModel, @Value("${spring.ai.anthropic.api-key}") String apiKey) {
+	StoryAnalyzer(AnthropicChatModel chatModel, @Value("${spring.ai.anthropic.api-key}") String apiKey,
+			@Value("${ANTHROPIC_LOG:}") String libraryLogging) {
 		this.chatModel = chatModel;
-		this.available = !apiKey.isBlank() && !apiKey.equals("not-configured");
+		boolean configured = !apiKey.isBlank() && !apiKey.equals("not-configured");
+		// With this variable, the Anthropic library prints stories and answers itself, past our log settings.
+		boolean printsStories = !libraryLogging.isBlank();
+		if (printsStories) {
+			log.warn("Story analysis is off: ANTHROPIC_LOG is set. Remove it and restart.");
+		}
+		this.available = configured && !printsStories;
 	}
 
 	/** The outcome, with the name of the model that produced it. */
 	record Analysis(AnalysisOutcome outcome, String model) {
 	}
 
-	/** Whether an API key is set. Without one, nothing is sent. */
+	/** Whether an API key is set and stories stay out of the logs. Otherwise nothing is sent. */
 	boolean isAvailable() {
 		return this.available;
 	}
 
 	Analysis analyze(String story) {
 		if (!this.available) {
-			log.warn("Analysis failed: kind={} reason=NOT_CONFIGURED", Kind.UNAVAILABLE);
+			log.warn("Analysis failed: kind={} reason=SWITCHED_OFF", Kind.UNAVAILABLE);
 			throw new AnalysisFailedException(Kind.UNAVAILABLE);
 		}
 		long start = System.nanoTime();

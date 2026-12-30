@@ -159,6 +159,28 @@ class ReviewTests {
 		verifyNothingUsed();
 	}
 
+	/** Each story has exactly 5,000 characters, as Java and the browser count them. */
+	@Test
+	void theRequestSizeLimitLeavesRoomForEveryValidStory() throws Exception {
+		String emoji = "\uD83D\uDE00";
+		submit("anna", "\u6F22".repeat(5000)).andExpect(status().isOk());
+		submit("anna", emoji.repeat(2500)).andExpect(status().isOk());
+		// The largest valid request: every character written as a six-byte JSON escape.
+		submitBody("anna", "{\"story\": \"" + "\\ud83d\\ude00".repeat(2500) + "\"}").andExpect(status().isOk());
+
+		verify(this.analyzer).analyze("\u6F22".repeat(5000));
+		verify(this.analyzer, times(2)).analyze(emoji.repeat(2500));
+	}
+
+	@Test
+	void rejectsOversizedRequestsWhileReadingThem() throws Exception {
+		for (String body : List.of(json("x".repeat(100_000)), json(STORY) + " ".repeat(100_000))) {
+			submitBody("anna", body).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+		}
+		verifyNothingUsed();
+	}
+
 	@Test
 	void sendsNothingWithoutAnApiKey() throws Exception {
 		when(this.analyzer.isAvailable()).thenReturn(false);
@@ -259,7 +281,7 @@ class ReviewTests {
 		when(this.analyzer.analyze(anyString())).thenAnswer(call -> {
 			release.await(20, TimeUnit.SECONDS);
 			return analysis();
-		});
+		}).thenReturn(analysis());
 		try (var executor = Executors.newFixedThreadPool(8)) {
 			List<Future<String>> results = new ArrayList<>();
 			for (int i = 0; i < 8; i++) {
@@ -269,11 +291,11 @@ class ReviewTests {
 			while (results.stream().filter(Future::isDone).count() < 7) {
 				Thread.sleep(20);
 			}
-			// Another user isn't blocked by it.
-			Future<String> other = executor.submit(() -> outcome("ben"));
+			// Another user can finish a review while it is still running.
+			assertThat(outcome("ben")).isEqualTo("OK");
+			assertThat(results.stream().filter(Future::isDone)).hasSize(7);
 			release.countDown();
 
-			assertThat(other.get()).isEqualTo("OK");
 			assertThat(results).extracting(Future::get)
 				.containsExactlyInAnyOrder("OK", "ANALYSIS_RUNNING", "ANALYSIS_RUNNING", "ANALYSIS_RUNNING",
 						"ANALYSIS_RUNNING", "ANALYSIS_RUNNING", "ANALYSIS_RUNNING", "ANALYSIS_RUNNING");

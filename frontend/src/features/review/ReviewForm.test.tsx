@@ -31,7 +31,7 @@ const REVIEW: Review = {
   rules: [
     rule('SPEC-002', 'Ambiguous language', 'MEDIUM', 'FAILED', 10, 1),
     rule('SPEC-004', 'Missing acceptance criteria', 'HIGH', 'FAILED', 15, 1),
-    rule('SPEC-008', 'Missing permissions', 'HIGH', 'NOT_APPLICABLE', 0, 0),
+    rule('SPEC-008', 'Missing boundary conditions', 'LOW', 'NOT_APPLICABLE', 0, 0),
   ],
 }
 
@@ -49,10 +49,12 @@ function rule(
 /** Answers only the review request. Everything else behaves like a signed-in session. */
 const analyze = vi.fn<(init?: RequestInit) => Promise<Response>>()
 let signedIn = true
+let email = 'analyst@example.com'
 
 beforeEach(() => {
   vi.stubEnv('TZ', 'Europe/Warsaw')
   signedIn = true
+  email = 'analyst@example.com'
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     if (path === '/api/analyses') {
       return analyze(init)
@@ -62,7 +64,7 @@ beforeEach(() => {
       return new Response(null, { status: 204 })
     }
     return signedIn
-      ? Response.json({ email: 'analyst@example.com' })
+      ? Response.json({ email })
       : new Response(null, { status: 401 })
   })
 })
@@ -173,7 +175,7 @@ test('shows the full result and treats AI text as plain text', async () => {
     ['Rule', 'Severity', 'Status', 'Penalty', 'Findings'],
     ['SPEC-002 Ambiguous language', 'Medium', 'Failed', '10', '1'],
     ['SPEC-004 Missing acceptance criteria', 'High', 'Failed', '15', '1'],
-    ['SPEC-008 Missing permissions', 'High', 'Not applicable', '0', '0'],
+    ['SPEC-008 Missing boundary conditions', 'Low', 'Not applicable', '0', '0'],
   ])
 })
 
@@ -279,4 +281,18 @@ test('forgets the story on sign-out, even while a review is running', async () =
 
   expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
   await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+})
+
+test('forgets the story when another user signs in from another tab', async () => {
+  analyze.mockResolvedValue(Response.json(REVIEW))
+  const { queryClient } = await openPage()
+  submit()
+  await screen.findByText('75 / 100')
+
+  email = 'other@example.com'
+  void queryClient.invalidateQueries()
+
+  expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
+  expect(input().value).toBe('')
+  expect(screen.queryByText('75 / 100')).toBeNull()
 })

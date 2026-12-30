@@ -1,4 +1,12 @@
 spring:
+  jackson:
+    factory:
+      constraints:
+        read:
+          # Stops oversized requests before they fill the memory. A valid story has at most 5,000 characters,
+          # which take up to 30,000 bytes when every one is escaped.
+          max-string-length: 20000
+          max-document-length: 65536
   application:
     name: speclint
   config:
@@ -38,7 +46,8 @@ spring:
 
 logging:
   level:
-    # At DEBUG these can log the prompt, which contains the story.
+    # At DEBUG these can log the prompt, which contains the story. ANTHROPIC_LOG ignores these levels, so
+    # StoryAnalyzer refuses to work while it is set.
     org.springframework.ai: INFO
     com.anthropic: INFO
 

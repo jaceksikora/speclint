@@ -150,6 +150,9 @@ SpecLint doesn't store or log them.
   the backend.
 - **Switching it off:** remove the variable and restart or redeploy.
 
+Never set `ANTHROPIC_LOG`: it makes the Anthropic library print stories to the log. While it is set,
+SpecLint keeps story analysis off.
+
 Automated tests never call the real API, even if a key is set.
 
 ### Google sign-in

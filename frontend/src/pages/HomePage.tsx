@@ -23,7 +23,8 @@ export function HomePage() {
         )}
       </header>
       <main>
-        <ReviewForm />
+        {/* A different user starts with an empty form, even after switching accounts in another tab. */}
+        <ReviewForm key={user?.email} />
       </main>
     </div>
   )

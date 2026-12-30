@@ -82,7 +82,7 @@ export function ReviewForm() {
         </Button>
 
         {/* Always present, because screen readers announce only changes inside it. */}
-        <p role="status" className="text-sm text-muted-foreground empty:hidden">
+        <p role="status" className="text-sm text-muted-foreground">
           {review.isPending && 'Reviewing your story. This can take up to a minute.'}
           {review.isSuccess && `Review complete. Score: ${review.data.score} out of 100.`}
         </p>
