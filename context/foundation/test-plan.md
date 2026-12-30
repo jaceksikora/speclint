@@ -79,7 +79,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|---|---|---|---|---|---|
-| 1 | Screen state consistency | Prove that a visible result always matches the current text and the displayed account | #7 | frontend component, backend integration for the account check | implementing | context/changes/testing-critical-journeys-and-screen-state/ |
+| 1 | Screen state consistency | Prove that a visible result always matches the current text and the displayed account | #7 | frontend component, backend integration for the account check | complete | context/archive/2026-12-30-testing-critical-journeys-and-screen-state/ |
 | 4 | Critical e2e journey | Prove that the review journey works across all layers in a real browser, and run it in CI | #5 | e2e | not started | — |
 | 5 | Memory release check | Check that the built app stays within 512 MB during several reviews in a row | release constraint (§2) | light memory and response-time check | not started | — |
 | 2 | AI assessment quality | Measure accuracy and repeatability, and record a baseline for later changes | #1, #2 | controlled evaluation outside CI | not started | — |
@@ -89,6 +89,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 **Order and dependencies:**
 
+- **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03, which is not done until it passes.
 - **Phases 4 and 5** were split from Phase 1 on 2026-12-30, at the user's request, so that finishing Phase 1 can't mark them complete. They sit after Phase 1 because they don't depend on Phases 2 and 3. Numbers show identity, not order.
 - **Phase 4** is planned in the dedicated E2E lesson (M3L4). Phase 3's e2e journey builds on it.
 - **Phase 2** is roadmap item S-05. Use its change ID, `trusted-review-results`, instead of opening a second change. It is blocked until the user confirms the rule definitions (PRD Open Question 6). It covers the highest risks, so if that happens before Phase 1 starts, do Phase 2 first.
@@ -115,7 +116,7 @@ Decided by the user on 2026-12-30. A review must not run under a different accou
 
 ### Research Kept for Phases 4 and 5
 
-From the Phase 1 research of 2026-12-30 (`research.md` in the Phase 1 change folder, which moves to `context/archive/` later). The trials used temporary containers. Nothing from them is built yet.
+From the Phase 1 research of 2026-12-30 (`research.md` in the archived Phase 1 change folder). The trials used temporary containers. Nothing from them is built yet.
 
 **Phase 4, e2e journey:**
 
