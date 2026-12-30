@@ -120,6 +120,7 @@ Upgrading to the $5 plan would have solved most of this, but nobody had decided 
 | Google sign-in redirects to `http://` | Unknown unknowns | M | M | Set `server.request.header.forwarded.strategy` and test sign-in on the deployed address. |
 | Health checks keep the app awake | Research finding | L | M | Railway repeats health checks after deployment; their effect on sleep was not verified. Check it during the first deployment. |
 | **Open:** secrets can be read back from Railway | S-02 release review | L | H | `ANTHROPIC_API_KEY` isn't sealed, so anyone with access to the Railway project can read it. Seal it in the dashboard, then check `GOOGLE_CLIENT_SECRET` too. |
+| **Open:** short outage during each deployment | Deployment of `32315f8` | H | M | No health check is set on Railway, although the F-01 plan required `/`. Railway sent traffic to the new version before it was ready, and two requests returned 502. Set the health check path to `/` in the service settings, then confirm that the next deployment has no 502 errors. |
 | Prices or limits change | Research finding | M | L | Check the plan page again before the trial ends. |
 
 **Upgrade rule:** move to Hobby ($5 minimum) if the app fails at 0.5 GB, a deployment is blocked close to a deadline, or credit will not last until submission.
