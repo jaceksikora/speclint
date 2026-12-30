@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ReviewResult } from '@/features/review/ReviewResult'
-import { MAX_STORY_LENGTH, useReviewStory } from '@/features/review/review'
+import { MAX_STORY_LENGTH, isAccountChanged, useReviewStory } from '@/features/review/review'
 import { ApiError } from '@/lib/api'
 
-export function ReviewForm() {
+export function ReviewForm({ accountId }: { accountId: number }) {
   // The only copy of the story outside the request itself.
   const [story, setStory] = useState('')
   const review = useReviewStory()
@@ -32,11 +32,19 @@ export function ReviewForm() {
       return
     }
     submitting.current = true
-    review.mutate(story, {
-      onSettled: () => {
-        submitting.current = false
+    review.mutate(
+      { story, accountId },
+      {
+        onSettled: (_review, error) => {
+          submitting.current = false
+          // If the same user is signed in again, this form may still be here with the old text.
+          if (isAccountChanged(error)) {
+            setStory('')
+            review.reset()
+          }
+        },
       },
-    })
+    )
   }
 
   return (

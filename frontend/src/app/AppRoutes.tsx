@@ -8,10 +8,11 @@ import { SignInPage } from '@/pages/SignInPage'
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<SessionRoute allow="signed-in" />}>
+      {/* Different keys, so a message for the signed-in user can't reach the sign-in page. */}
+      <Route element={<SessionRoute key="signed-in" allow="signed-in" />}>
         <Route index element={<HomePage />} />
       </Route>
-      <Route element={<SessionRoute allow="signed-out" />}>
+      <Route element={<SessionRoute key="signed-out" allow="signed-out" />}>
         <Route path="sign-in" element={<SignInPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

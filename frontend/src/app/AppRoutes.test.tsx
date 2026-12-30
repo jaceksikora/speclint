@@ -30,7 +30,7 @@ function renderAt(path: string) {
   return queryClient
 }
 
-const signedIn = () => Response.json({ email: 'analyst@example.com' })
+const signedIn = () => Response.json({ accountId: 1, email: 'analyst@example.com' })
 const status = (code: number) => new Response(null, { status: code })
 
 test('shows the not-found page for an unknown route', () => {

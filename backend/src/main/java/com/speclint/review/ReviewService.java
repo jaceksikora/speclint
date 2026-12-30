@@ -39,7 +39,15 @@ class ReviewService {
 	record CompletedReview(ScoredReview review, String model) {
 	}
 
-	CompletedReview review(String googleSubject, String story) {
+	/**
+	 * The session alone decides whose review this is. The expected account is the one the page
+	 * displays, which may be out of date after a switch in another tab.
+	 */
+	CompletedReview review(String googleSubject, Long expectedAccountId, String story) {
+		long accountId = this.accounts.findOrCreate(googleSubject);
+		if (expectedAccountId == null || expectedAccountId != accountId) {
+			throw new ReviewException(Code.ACCOUNT_CHANGED);
+		}
 		if (story == null || story.isBlank()) {
 			throw new ReviewException(Code.STORY_EMPTY);
 		}
@@ -49,7 +57,7 @@ class ReviewService {
 		if (!this.analyzer.isAvailable()) {
 			throw new ReviewException(Code.AI_UNAVAILABLE);
 		}
-		long usageId = this.usage.reserve(this.accounts.findOrCreate(googleSubject));
+		long usageId = this.usage.reserve(accountId);
 		try {
 			Analysis analysis = analyze(story);
 			return switch (analysis.outcome()) {

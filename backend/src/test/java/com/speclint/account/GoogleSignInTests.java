@@ -72,11 +72,19 @@ class GoogleSignInTests {
 	}
 
 	@Test
-	void currentUserReturnsOnlyTheEmail() throws Exception {
-		mvc.perform(get("/api/me").with(oidcLogin().idToken(token -> token.claim("email", "analyst@example.com"))))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.email").value("analyst@example.com"))
-			.andExpect(jsonPath("$.length()").value(1));
+	void currentUserReturnsOnlyTheAccountIdAndEmail() throws Exception {
+		String subject = newSubject();
+		signIn(subject);
+		long accountId = accounts.findOrCreate(subject);
+
+		expectCurrentUser(subject, accountId);
+		signIn(subject);
+		expectCurrentUser(subject, accountId);
+
+		String other = newSubject();
+		signIn(other);
+		assertThat(accounts.findOrCreate(other)).isNotEqualTo(accountId);
+		expectCurrentUser(other, accounts.findOrCreate(other));
 	}
 
 	@Test
@@ -175,6 +183,15 @@ class GoogleSignInTests {
 			.singleElement()
 			.asString()
 			.contains("Secure", "HttpOnly", "SameSite=Lax");
+	}
+
+	private void expectCurrentUser(String subject, long accountId) throws Exception {
+		mvc.perform(get("/api/me")
+			.with(oidcLogin().idToken(token -> token.subject(subject).claim("email", "analyst@example.com"))))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.accountId").value(accountId))
+			.andExpect(jsonPath("$.email").value("analyst@example.com"))
+			.andExpect(jsonPath("$.length()").value(2));
 	}
 
 	private OidcUser signIn(String subject) {

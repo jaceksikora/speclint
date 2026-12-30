@@ -9,6 +9,9 @@ import type { Review } from '@/features/review/review'
 const STORY = 'As a clerk, I want to print an invoice.'
 const EDITED_STORY = 'As a clerk, I want to print an invoice as a PDF.'
 
+const ACCOUNT_NOTICE =
+  'Your account has changed, so the review was not submitted. The previous text was cleared.'
+
 const REVIEW: Review = {
   score: 75,
   totalFindings: 2,
@@ -51,12 +54,14 @@ function rule(
 const analyze = vi.fn<(init?: RequestInit) => Promise<Response>>()
 let signedIn = true
 let userCheckFails = false
+let accountId = 1
 let email = 'analyst@example.com'
 
 beforeEach(() => {
   vi.stubEnv('TZ', 'Europe/Warsaw')
   signedIn = true
   userCheckFails = false
+  accountId = 1
   email = 'analyst@example.com'
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
     if (path === '/api/analyses') {
@@ -70,7 +75,7 @@ beforeEach(() => {
       return new Response(null, { status: 500 })
     }
     return signedIn
-      ? Response.json({ email })
+      ? Response.json({ accountId, email })
       : new Response(null, { status: 401 })
   })
 })
@@ -104,6 +109,27 @@ const type = (text: string) => fireEvent.change(input(), { target: { value: text
 function submit(text = STORY) {
   type(text)
   fireEvent.click(button('Review story'))
+}
+
+/** Another user signs in from another tab. This page doesn't know yet. */
+function switchAccount() {
+  accountId = 2
+  email = 'other@example.com'
+}
+
+/** The first user reviews a story, edits it and submits again after the switch. */
+async function submitAfterAccountSwitch({ nextUserCheckFails = false } = {}) {
+  analyze
+    .mockResolvedValueOnce(Response.json(REVIEW))
+    .mockResolvedValueOnce(failure(409, 'ACCOUNT_CHANGED'))
+  const opened = await openPage()
+  submit()
+  await screen.findByText('75 / 100')
+  switchAccount()
+  expect(screen.getByText('Signed in as analyst@example.com')).toBeDefined()
+  userCheckFails = nextUserCheckFails
+  submit(EDITED_STORY)
+  return opened
 }
 
 /** Keeps the next review running until the test answers it. */
@@ -159,7 +185,7 @@ test('sends one request for a double click and shows progress', async () => {
 
   expect((await screen.findByText(/Review complete/)).getAttribute('role')).toBe('status')
   expect(analyze).toHaveBeenCalledTimes(1)
-  expect(analyze.mock.calls[0]?.[0]?.body).toBe(JSON.stringify({ story: STORY }))
+  expect(analyze.mock.calls[0]?.[0]?.body).toBe(JSON.stringify({ story: STORY, expectedAccountId: 1 }))
 })
 
 test('locks the story while its review runs, so the result matches the text', async () => {
@@ -271,7 +297,7 @@ test('hides the old error as soon as the story is edited', async () => {
   fireEvent.click(button('Review story'))
   expect(await screen.findByText('75 / 100')).toBeDefined()
   expect(analyze).toHaveBeenCalledTimes(2)
-  expect(analyze.mock.calls[1]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY }))
+  expect(analyze.mock.calls[1]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY, expectedAccountId: 1 }))
 })
 
 test('keeps the edited story and hides the old result when a new review fails', async () => {
@@ -292,7 +318,7 @@ test('keeps the edited story and hides the old result when a new review fails', 
   fireEvent.click(button('Try again'))
   expect(await screen.findByText('90 / 100')).toBeDefined()
   expect(analyze).toHaveBeenCalledTimes(3)
-  expect(analyze.mock.calls[2]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY }))
+  expect(analyze.mock.calls[2]?.[0]?.body).toBe(JSON.stringify({ story: EDITED_STORY, expectedAccountId: 1 }))
 })
 
 test.each(['USER_LIMIT', 'PRODUCT_LIMIT'])('shows the local retry time for %s', async (code) => {
@@ -430,7 +456,7 @@ test('forgets the story when another user signs in from another tab', async () =
   submit()
   await screen.findByText('75 / 100')
 
-  email = 'other@example.com'
+  switchAccount()
   void queryClient.invalidateQueries()
 
   expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
@@ -444,7 +470,7 @@ test('never shows a late result to another user who signed in from another tab',
   submit()
   await screen.findByText(/Reviewing your story/)
 
-  email = 'other@example.com'
+  switchAccount()
   void queryClient.invalidateQueries()
   await screen.findByText('Signed in as other@example.com')
   expect(queryClient.getMutationCache().getAll()).toHaveLength(1)
@@ -459,4 +485,107 @@ test('never shows a late result to another user who signed in from another tab',
   analyze.mockResolvedValueOnce(Response.json({ ...REVIEW, score: 90 }))
   submit(EDITED_STORY)
   expect(await screen.findByText('90 / 100')).toBeDefined()
+})
+
+test('refuses a review and clears the old story when the account changed in another tab', async () => {
+  await submitAfterAccountSwitch()
+
+  expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
+  expect(screen.getByRole('alert').textContent).toBe(ACCOUNT_NOTICE)
+  expect(input().value).toBe('')
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  expect(screen.queryByText(/Review complete/)).toBeNull()
+  // The request names the displayed account, and nothing is sent again without a click.
+  expect(analyze).toHaveBeenCalledTimes(2)
+  expect(analyze.mock.calls[1]?.[0]?.body).toBe(
+    JSON.stringify({ story: EDITED_STORY, expectedAccountId: 1 }),
+  )
+})
+
+test("hides the previous user's data even if the new user can't be checked", async () => {
+  const { queryClient } = await submitAfterAccountSwitch({ nextUserCheckFails: true })
+
+  expect(await screen.findByText(/couldn't check whether you're signed in/)).toBeDefined()
+  expect(screen.getByText(ACCOUNT_NOTICE)).toBeDefined()
+  expect(screen.queryByText(/analyst@example.com/)).toBeNull()
+  expect(screen.queryByLabelText('User story')).toBeNull()
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+
+  userCheckFails = false
+  fireEvent.click(button('Try again'))
+  expect(await screen.findByText('Signed in as other@example.com')).toBeDefined()
+  expect(input().value).toBe('')
+})
+
+test('lets the new user start a review, which removes the account message', async () => {
+  await submitAfterAccountSwitch()
+  await screen.findByText('Signed in as other@example.com')
+  expect(screen.getByText(ACCOUNT_NOTICE)).toBeDefined()
+
+  const answer = holdAnswer()
+  submit()
+  await screen.findByText(/Reviewing your story/)
+  expect(screen.queryByText(ACCOUNT_NOTICE)).toBeNull()
+  expect(analyze.mock.calls[2]?.[0]?.body).toBe(
+    JSON.stringify({ story: STORY, expectedAccountId: 2 }),
+  )
+
+  answer(Response.json({ ...REVIEW, score: 90 }))
+  expect(await screen.findByText('90 / 100')).toBeDefined()
+})
+
+test('does not carry the account message to the sign-in page', async () => {
+  await submitAfterAccountSwitch()
+  await screen.findByText('Signed in as other@example.com')
+  expect(screen.getByText(ACCOUNT_NOTICE)).toBeDefined()
+
+  fireEvent.click(button('Sign out'))
+
+  expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
+  expect(screen.queryByText(ACCOUNT_NOTICE)).toBeNull()
+})
+
+test('clears the refused story even if the first user has signed in again', async () => {
+  analyze.mockResolvedValueOnce(failure(409, 'ACCOUNT_CHANGED'))
+  await openPage()
+  submit()
+
+  expect(await screen.findByText(ACCOUNT_NOTICE)).toBeDefined()
+  expect(await screen.findByText('Signed in as analyst@example.com')).toBeDefined()
+  await waitFor(() => expect(input().value).toBe(''))
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
+})
+
+test.each([401, 403])('explains the account change when a review is refused with %i', async (status) => {
+  analyze.mockImplementationOnce(async () => {
+    switchAccount()
+    return new Response(null, { status })
+  })
+  await openPage()
+  submit()
+
+  expect(await screen.findByText(ACCOUNT_NOTICE)).toBeDefined()
+  expect(screen.getByText('Signed in as other@example.com')).toBeDefined()
+  expect(input().value).toBe('')
+})
+
+test("keeps the new user's text when the previous user's review is refused late", async () => {
+  const answer = holdAnswer()
+  const { queryClient } = await openPage()
+  submit()
+  await screen.findByText(/Reviewing your story/)
+
+  switchAccount()
+  void queryClient.invalidateQueries()
+  await screen.findByText('Signed in as other@example.com')
+  type(EDITED_STORY)
+  // An unnecessary user check would now replace the page and lose the text.
+  userCheckFails = true
+
+  answer(failure(409, 'ACCOUNT_CHANGED'))
+  // The message shows that the late refusal has reached the screen.
+  expect(await screen.findByText(ACCOUNT_NOTICE)).toBeDefined()
+  await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+  expect(input().value).toBe(EDITED_STORY)
 })

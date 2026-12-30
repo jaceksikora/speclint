@@ -21,7 +21,7 @@ class ReviewController {
 	}
 
 	/** No validation annotations here: Spring would write a rejected story to the log. */
-	record AnalysisRequest(String story) {
+	record AnalysisRequest(String story, Long expectedAccountId) {
 
 		@Override
 		public String toString() {
@@ -48,7 +48,8 @@ class ReviewController {
 
 	@PostMapping("/api/analyses")
 	AnalysisResponse analyze(@AuthenticationPrincipal OidcUser user, @RequestBody AnalysisRequest request) {
-		CompletedReview completed = this.reviews.review(user.getSubject(), request.story());
+		CompletedReview completed = this.reviews.review(user.getSubject(), request.expectedAccountId(),
+				request.story());
 		ScoredReview review = completed.review();
 		return new AnalysisResponse(review.score(), review.totalFindings(), review.applicableRules(),
 				findings(review.rules()), review.rules().stream().map(ReviewController::rule).toList(),

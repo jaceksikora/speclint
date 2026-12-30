@@ -14,6 +14,8 @@ class ReviewException extends RuntimeException {
 		STORY_EMPTY(HttpStatus.BAD_REQUEST, "Paste a user story first."),
 		STORY_TOO_LONG(HttpStatus.BAD_REQUEST, "The story is longer than 5,000 characters."),
 		NOT_A_REQUIREMENT(HttpStatus.UNPROCESSABLE_CONTENT, "This text can't be reviewed as a software requirement."),
+		ACCOUNT_CHANGED(HttpStatus.CONFLICT,
+				"The signed-in account has changed, so the review was not submitted. Reload the page and try again."),
 		ANALYSIS_RUNNING(HttpStatus.CONFLICT, "You already have an analysis running. Wait for it to finish."),
 		USER_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "You have used all your analyses for today."),
 		PRODUCT_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "SpecLint has reached its limit of analyses for today."),

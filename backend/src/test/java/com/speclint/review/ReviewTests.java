@@ -123,12 +123,55 @@ class ReviewTests {
 
 	@Test
 	void requiresSignInAndACsrfToken() throws Exception {
-		this.mvc.perform(post("/api/analyses").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json(STORY)))
+		this.mvc.perform(post("/api/analyses").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json("anna", STORY)))
 			.andExpect(status().isUnauthorized());
 		this.mvc
-			.perform(post("/api/analyses").with(user("anna")).contentType(MediaType.APPLICATION_JSON).content(json(STORY)))
+			.perform(post("/api/analyses").with(user("anna")).contentType(MediaType.APPLICATION_JSON).content(json("anna", STORY)))
 			.andExpect(status().isForbidden());
 		verifyNothingUsed();
+	}
+
+	/** The account is checked before the story, so even an invalid story gets the same answer. */
+	@ParameterizedTest
+	@ValueSource(strings = { STORY, "" })
+	void refusesAReviewWhenThePageDisplaysAnotherAccount(String story) throws Exception {
+		submitBody("anna", json("ben", story)).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"))
+			.andExpect(jsonPath("$.message").value("The signed-in account has changed, so the review was not submitted. "
+					+ "Reload the page and try again."))
+			.andExpect(jsonPath("$.score").doesNotExist());
+		verifyNothingUsed();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "{\"story\": \"A story.\"}", "{\"story\": \"A story.\", \"expectedAccountId\": null}" })
+	void refusesAReviewWithoutTheDisplayedAccount(String body) throws Exception {
+		submitBody("anna", body).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"));
+		verifyNothingUsed();
+	}
+
+	@Test
+	void aRefusedAccountUsesNoneOfTheDailyLimit() throws Exception {
+		addFinishedUsage("anna", 19, NOON);
+		addFinishedUsage("ben", 19, NOON);
+
+		submitBody("anna", json("ben", STORY)).andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"));
+		assertThat(countUsage()).isEqualTo(38);
+
+		for (String user : List.of("anna", "ben")) {
+			submit(user, STORY).andExpect(status().isOk());
+			submit(user, STORY).andExpect(jsonPath("$.code").value("USER_LIMIT"));
+		}
+	}
+
+	@Test
+	void onlyTheSessionDecidesWhoseReviewItIs() throws Exception {
+		submitBody("anna", json("ben", STORY)).andExpect(status().isConflict());
+		assertThat(accountsCharged()).isEmpty();
+
+		submit("anna", STORY).andExpect(status().isOk());
+		assertThat(accountsCharged()).containsExactly(this.accounts.findOrCreate("anna"));
 	}
 
 	@ParameterizedTest
@@ -166,7 +209,8 @@ class ReviewTests {
 		submit("anna", "\u6F22".repeat(5000)).andExpect(status().isOk());
 		submit("anna", emoji.repeat(2500)).andExpect(status().isOk());
 		// The largest valid request: every character written as a six-byte JSON escape.
-		submitBody("anna", "{\"story\": \"" + "\\ud83d\\ude00".repeat(2500) + "\"}").andExpect(status().isOk());
+		submitBody("anna", "{\"expectedAccountId\": " + this.accounts.findOrCreate("anna") + ", \"story\": \""
+				+ "\\ud83d\\ude00".repeat(2500) + "\"}").andExpect(status().isOk());
 
 		verify(this.analyzer).analyze("\u6F22".repeat(5000));
 		verify(this.analyzer, times(2)).analyze(emoji.repeat(2500));
@@ -174,7 +218,8 @@ class ReviewTests {
 
 	@Test
 	void rejectsOversizedRequestsWhileReadingThem() throws Exception {
-		for (String body : List.of(json("x".repeat(100_000)), json(STORY) + " ".repeat(100_000))) {
+		for (String body : List.of(json("anna", "x".repeat(100_000)),
+				json("anna", STORY) + " ".repeat(100_000))) {
 			submitBody("anna", body).andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
 		}
@@ -327,13 +372,13 @@ class ReviewTests {
 	void theStoryLeavesNoTrace(CapturedOutput output) throws Exception {
 		MockHttpSession session = new MockHttpSession();
 		String story = "STORY-MARKER " + STORY;
-		List<String> bodies = List.of(json(story), json(story.repeat(200)), "{\"story\": \"" + story, "STORY-MARKER",
-				"{\"story\": {\"STORY-MARKER\": 1}}");
+		List<String> bodies = List.of(json("anna", story), json("anna", story.repeat(200)), json("ben", story),
+				"{\"story\": \"" + story, "STORY-MARKER", "{\"story\": {\"STORY-MARKER\": 1}}");
 		for (String body : bodies) {
 			assertThat(respond(session, body).getContentAsString()).isNotEmpty().doesNotContain("STORY-MARKER");
 		}
 		when(this.analyzer.analyze(anyString())).thenThrow(new AnalysisFailedException(Kind.INVALID));
-		assertThat(respond(session, json(story)).getContentAsString()).contains("INVALID_ANALYSIS")
+		assertThat(respond(session, json("anna", story)).getContentAsString()).contains("INVALID_ANALYSIS")
 			.doesNotContain("STORY-MARKER");
 
 		assertThat(output.getAll()).doesNotContain("STORY-MARKER");
@@ -360,7 +405,7 @@ class ReviewTests {
 	}
 
 	private ResultActions submit(String user, String story) throws Exception {
-		return submitBody(user, json(story));
+		return submitBody(user, json(user, story));
 	}
 
 	private ResultActions submitBody(String user, String body) throws Exception {
@@ -372,7 +417,7 @@ class ReviewTests {
 
 	private String outcome(String user) {
 		try {
-			this.reviews.review(user, STORY);
+			this.reviews.review(user, this.accounts.findOrCreate(user), STORY);
 			return "OK";
 		}
 		catch (ReviewException ex) {
@@ -383,6 +428,10 @@ class ReviewTests {
 	private void verifyNothingUsed() {
 		verify(this.analyzer, never()).analyze(any());
 		assertThat(countUsage()).isZero();
+	}
+
+	private List<Long> accountsCharged() {
+		return this.jdbc.sql("SELECT user_id FROM analysis_usage").query(Long.class).list();
 	}
 
 	private long countUsage() {
@@ -404,8 +453,10 @@ class ReviewTests {
 		return oidcLogin().idToken(token -> token.subject(subject));
 	}
 
-	private static String json(String story) {
-		return new JsonMapper().writeValueAsString(Map.of("story", story));
+	/** The request from a page that displays the given user. */
+	private String json(String displayedUser, String story) {
+		return new JsonMapper().writeValueAsString(
+				Map.of("story", story, "expectedAccountId", this.accounts.findOrCreate(displayedUser)));
 	}
 
 	/** Fails SPEC-001 to SPEC-004, with two findings under SPEC-002. SPEC-008 doesn't apply. */
