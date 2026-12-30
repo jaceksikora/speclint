@@ -155,6 +155,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Are the draft rule definitions and examples right? They must be confirmed before the evaluation stories are labelled. (PRD Open Question 6) — Owner: user. Block: yes.
   - Are the severity weights and the accuracy and repeatability targets right? (PRD Open Question 4) — Owner: user. Block: no.
   - Does the chosen low-cost model meet the accuracy targets? If not, evaluate a stronger model within the spending limit. — Owner: user. Block: no.
+  - Does `medium` thinking effort give better results than the current `low` for its extra cost and time? Compare both on the same stories. (Moved from S-02) — Owner: user. Block: no.
   - Is FR-006 kept? If so, S-08 should land before the final evaluation. — Owner: user. Block: no.
 - **Risk:** Accuracy is the least certain part of the product, so start calibration soon after S-02. Any later change to the analysis instructions or rules means repeating the paid final evaluation.
 - **Status:** blocked

@@ -266,7 +266,7 @@ Build the review screen, then prove the whole flow with real Claude calls, first
 
 **Intent**: Answer the research questions that need a real provider, using as few paid calls as possible.
 
-**Contract**: The user puts the API key in `.env`; it never passes through the chat. The user approves before the first paid call. Use at most 20 calls in total, about $0.09 at the upper estimate, with synthetic stories only. Make these calls through the running app, never from automated tests. Compare `low` and `medium` effort on the same three stories. This is exploratory: S-02 ships with `low`, and S-05 makes the final assessment. If `low` can't produce valid analyses, stop and ask the user. Also try a complete story, a story of nearly 5,000 characters, a non-requirement and a story containing instructions. Record the time, tokens, cost and result for each call. If the API rejects the schema, switch to a list of evaluations and keep the same Java validation.
+**Contract**: The user puts the API key in `.env`; it never passes through the chat. The user approves before the first paid call. Use at most 20 calls in total, about $0.09 at the upper estimate, with synthetic stories only. Make these calls through the running app, never from automated tests. S-02 ships with `low` effort. Comparing it with `medium` moved to S-05 at the user's request. If `low` can't produce valid analyses, stop and ask the user. Also try a complete story, a story of nearly 5,000 characters, a non-requirement and a story containing instructions. Record the time, tokens, cost and result for each call. If the API rejects the schema, switch to a list of evaluations and keep the same Java validation.
 
 #### 4. Documentation and release
 

@@ -35,6 +35,7 @@ Both runs used a synthetic bank transfer story.
 
 ## Still open from the plan
 
-- `low` and `medium` effort on the same three stories
 - A complete story, a story of nearly 5,000 characters, a non-requirement and a story containing instructions
 - A review at the public address, with memory use and a log check
+
+The comparison of `low` and `medium` effort moved to S-05 at the user's request.
