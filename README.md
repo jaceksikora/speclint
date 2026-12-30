@@ -166,5 +166,7 @@ The application starts without Google credentials, but sign-in then fails. To se
 2. Put the client ID and secret in `.env`, and in the service variables on Railway. Never commit them.
 3. Restart the backend.
 
-Only the `openid`, `email` and `profile` scopes are requested. While the Google app is in **Testing**,
-add each person who needs to sign in as a test user.
+Only the `openid`, `email` and `profile` scopes are requested. With only these scopes, Google
+doesn't enforce the test user list, even while the app is in **Testing**
+([Google's documentation](https://support.google.com/cloud/answer/15549945?hl=en)). Expect that anyone with a
+Google account can sign in and use the shared daily limit.

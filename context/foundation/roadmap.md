@@ -127,7 +127,8 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Prerequisites:** S-02
 - **Parallel with:** S-05, S-08
 - **Blockers:** —
-- **Unknowns:** —
+- **Unknowns:**
+  - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Owner: user. Block: no.
 - **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both.
 - **Status:** proposed
 
@@ -139,7 +140,8 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Prerequisites:** S-03
 - **Parallel with:** S-05, S-07, S-08
 - **Blockers:** —
-- **Unknowns:** —
+- **Unknowns:**
+  - How should the screen show that a score belongs to an earlier text? Today the old score stays without a note after the text is edited. (Finding F7 from S-02) — Owner: user. Block: no.
 - **Risk:** Comparison is on the PRD's always-preserve list, so it comes before the smaller management features. A failed re-check must never change the last saved version.
 - **Status:** proposed
 
@@ -156,7 +158,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Are the severity weights and the accuracy and repeatability targets right? (PRD Open Question 4) — Owner: user. Block: no.
   - Does the chosen low-cost model meet the accuracy targets? If not, evaluate a stronger model within the spending limit. — Owner: user. Block: no.
   - Does `medium` thinking effort give better results than the current `low` for its extra cost and time? Compare both on the same stories. (Moved from S-02) — Owner: user. Block: no.
-  - Does SPEC-004 raise false positives? The user suspects one in run 5 of `context/changes/first-scored-review/live-check.md`. — Owner: user. Block: no.
+  - Does SPEC-004 raise false positives? The user suspects one in run 5 of `context/archive/2026-12-30-first-scored-review/live-check.md`. — Owner: user. Block: no.
   - Is FR-006 kept? If so, S-08 should land before the final evaluation. — Owner: user. Block: no.
 - **Risk:** Accuracy is the least certain part of the product, so start calibration soon after S-02. Any later change to the analysis instructions or rules means repeating the paid final evaluation.
 - **Status:** blocked
@@ -222,6 +224,12 @@ Foundations below assume these are present and do NOT re-scaffold them.
 6. **Are the draft rule definitions and examples right?** — Owner: user. Confirm before labelling the golden dataset. Block: S-05.
 7. **Are the initial limits right (60-second timeout, 20 analyses per user and 100 in total per day, 8-word and 4-word copy detection)?** — Owner: user. Check against test results before release. Block: none.
 8. **Does the app run reliably with 512 MB of memory?** — Owner: user. Verify before the Railway trial ends, because the Free plan allows 0.5 GB. Production used 462-473 MB after two reviews, with a 1 GB limit. See the risk register in `infrastructure.md`. Block: none.
+9. **Do these manual checks pass?** — Owner: user. They have no recorded result, and none needs a paid call. Block: none.
+   - Offline: submitting shows an error and keeps the text, and reconnecting sends nothing. An automated test covers this.
+   - Reloading the page removes the story.
+   - After signing out, Back shows no story or result.
+   - Cancelling at Google returns to the sign-in page with a message (S-01, step 3.6).
+   - A Google account that isn't on the test user list can sign in, as Google's documentation says. Then decide whether to publish the Google app or limit who can sign in (S-01, step 3.8).
 
 ## Parked
 
