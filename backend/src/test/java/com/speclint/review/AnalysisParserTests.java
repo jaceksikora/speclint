@@ -133,6 +133,23 @@ class AnalysisParserTests {
 		assertRejected(analysisWith(Rule.SPEC_001, evaluation("FAILED", finding)), Reason.BLANK_TEXT);
 	}
 
+	@Test
+	void removesNullCharactersFromText() {
+		String finding = "{\"explanation\": \"A \\u0000problem.\", \"recommendation\": \"\\u0000A fix.\"}";
+
+		assertThat(AnalysisParser.parse(analysisWith(Rule.SPEC_001, evaluation("FAILED", finding))))
+			.isInstanceOfSatisfying(Evaluated.class,
+					analysis -> assertThat(analysis.evaluations().get(Rule.SPEC_001).findings())
+						.containsExactly(new Finding("A problem.", "A fix.")));
+	}
+
+	@Test
+	void rejectsTextWithOnlyNullCharacters() {
+		String finding = "{\"explanation\": \"\\u0000\", \"recommendation\": \"MARKER\"}";
+
+		assertRejected(analysisWith(Rule.SPEC_001, evaluation("FAILED", finding)), Reason.BLANK_TEXT);
+	}
+
 	@ParameterizedTest
 	@ValueSource(strings = { "null", "\"\"", "\"  \"" })
 	void rejectsABlankRejectionReason(String reason) {

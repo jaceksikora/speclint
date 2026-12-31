@@ -1,0 +1,37 @@
+---
+change_id: saved-review-history
+title: Save, list and reopen private reviews with an editable status
+status: implementing
+created: 2026-12-31
+updated: 2026-12-31
+archived_at: null
+---
+
+## Notes
+
+Implement S-03 from the roadmap.
+
+Include the ability to rename saved reviews to
+support the UPDATE operation required for CRUD.
+
+Ensure:
+- Reviews belong exclusively to their owner.
+- Original user story text is never persisted.
+- Saved reviews survive logout and login.
+- Cached reviews remain isolated between accounts.
+- Include deferred manual check 3.10.
+- Follow the existing test plan and architecture.
+
+Keep the scope minimal.
+Leave deletion for S-07 and comparison for S-04.
+
+### Update, 2026-12-31: status instead of renaming
+
+This replaces the rename request above.
+
+- An editable review status: `NEW` (default), `IN_PROGRESS`, `COMPLETED`. Only the owner can change it, and it never affects the score, findings or AI evaluation.
+- Keep the generated neutral review identifier.
+- Update the PRD and roadmap during planning.
+- Session expiry: clear sensitive data and explain why.
+- Failed new review: keep the current input, but show no outdated result.
+- Failed save: keep the result visible until the user edits the input, then hide it.

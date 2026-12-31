@@ -116,8 +116,11 @@ final class AnalysisParser {
 
 	private static String text(JsonNode parent, String field) {
 		JsonNode node = parent.path(field);
-		require(node.isString() && !node.stringValue().isBlank(), Reason.BLANK_TEXT);
-		return node.stringValue();
+		require(node.isString(), Reason.BLANK_TEXT);
+		// PostgreSQL can't store the null character.
+		String text = node.stringValue().replace("\0", "");
+		require(!text.isBlank(), Reason.BLANK_TEXT);
+		return text;
 	}
 
 	private static void requireObject(JsonNode node, Set<String> allowedFields) {
