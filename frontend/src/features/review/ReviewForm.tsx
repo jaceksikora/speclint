@@ -1,7 +1,11 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
+import { PageHeading } from '@/components/ui/page-heading'
+import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { isAccountChanged } from '@/features/auth/session'
 import { ReviewResult } from '@/features/review/ReviewResult'
@@ -9,6 +13,7 @@ import { SaveStatus } from '@/features/review/SaveStatus'
 import { MAX_STORY_LENGTH, useReviewStory } from '@/features/review/review'
 import { useDeletedReviews } from '@/features/review/savedReviews'
 import { describeError } from '@/lib/api'
+import { cn } from '@/lib/utils'
 
 export function ReviewForm({ accountId }: { accountId: number }) {
   // The only copy of the story outside the request itself.
@@ -64,59 +69,67 @@ export function ReviewForm({ accountId }: { accountId: number }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={submit} className="flex flex-col items-start gap-4">
-        <div id="privacy-notice" className="w-full rounded-lg border bg-muted/50 p-4 text-sm">
+      <form onSubmit={submit} className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <PageHeading>New review</PageHeading>
+          <p className="text-sm text-muted-foreground">
+            Paste an English user story to check it against 10 quality rules.
+          </p>
+        </div>
+
+        <Alert id="privacy-notice">
           <p className="font-medium">Before you submit</p>
           <p className="mt-1 text-muted-foreground">
             Your story is sent to an external AI provider. Submit only synthetic, public or approved
             anonymised stories.
           </p>
-        </div>
+        </Alert>
 
-        <div className="flex w-full flex-col gap-2">
-          <Label htmlFor="story">User story</Label>
-          <Textarea
-            id="story"
-            value={story}
-            onChange={(event) => edit(event.target.value)}
-            readOnly={review.isPending}
-            autoComplete="off"
-            aria-invalid={tooLong}
-            aria-describedby="privacy-notice story-length"
-            className="max-h-96 min-h-40"
-          />
-          <p id="story-length" className="text-sm text-muted-foreground">
-            {formatCount(story.length)} / {formatCount(MAX_STORY_LENGTH)} characters
-          </p>
-          {tooLong && (
-            <p role="alert" className="text-sm text-destructive">
-              The story is too long. Shorten it to {formatCount(MAX_STORY_LENGTH)} characters.
+        <Card className="flex flex-col items-start gap-4 sm:p-6">
+          <div className="flex w-full flex-col gap-2">
+            <Label htmlFor="story">User story</Label>
+            <Textarea
+              id="story"
+              value={story}
+              onChange={(event) => edit(event.target.value)}
+              readOnly={review.isPending}
+              autoComplete="off"
+              aria-invalid={tooLong}
+              aria-describedby="privacy-notice story-length"
+              className="max-h-96 min-h-40"
+            />
+            <p
+              id="story-length"
+              className={cn('text-sm', tooLong ? 'text-destructive' : 'text-muted-foreground')}
+            >
+              {formatCount(story.length)} / {formatCount(MAX_STORY_LENGTH)} characters
             </p>
-          )}
-        </div>
-
-        {review.isError && (
-          <div role="alert" className="text-sm">
-            <p className="text-destructive">{describeError(review.error)}</p>
-            <p className="mt-1 text-muted-foreground">There is no score. Your text is still here.</p>
+            {tooLong && (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                The story is too long. Shorten it to {formatCount(MAX_STORY_LENGTH)} characters.
+              </p>
+            )}
           </div>
-        )}
 
-        {/* While a review runs, aria-disabled keeps the keyboard focus here, ready for a retry. */}
-        <Button
-          type="submit"
-          size="lg"
-          disabled={!validStory}
-          aria-disabled={review.isPending}
-        >
-          {submitLabel(review.isPending, review.isError)}
-        </Button>
+          {review.isError && (
+            <Alert variant="destructive" role="alert">
+              <p className="font-medium">{describeError(review.error)}</p>
+              <p className="mt-1 text-foreground">Your text is still here.</p>
+            </Alert>
+          )}
 
-        {/* Always present, because screen readers announce only changes inside it. */}
-        <p role="status" className="text-sm text-muted-foreground">
-          {review.isPending && 'Reviewing your story. This can take up to a minute.'}
-          {review.isSuccess && `Review complete. Score: ${review.data.score} out of 100.`}
-        </p>
+          {/* While a review runs, aria-disabled keeps the keyboard focus here, ready for a retry. */}
+          <Button type="submit" size="lg" disabled={!validStory} aria-disabled={review.isPending}>
+            {submitLabel(review.isPending, review.isError)}
+          </Button>
+
+          {/* Always present, because screen readers announce only changes inside it. */}
+          <p role="status" className={statusStyle(review.status)}>
+            {review.isPending && <Spinner className="text-primary" />}
+            {review.isPending && 'Reviewing your story. This can take up to a minute.'}
+            {review.isSuccess && `Review complete. Score: ${review.data.score} out of 100.`}
+          </p>
+        </Card>
       </form>
 
       {review.isSuccess && (
@@ -134,6 +147,14 @@ function submitLabel(isPending: boolean, isError: boolean) {
     return 'Reviewing…'
   }
   return isError ? 'Try again' : 'Review story'
+}
+
+/** Without text, the element takes no space but stays available to screen readers. */
+function statusStyle(status: 'idle' | 'pending' | 'success' | 'error') {
+  if (status === 'pending') {
+    return 'flex w-full items-center gap-3 rounded-lg border bg-muted p-4 text-sm font-medium'
+  }
+  return status === 'success' ? 'text-sm text-muted-foreground' : 'sr-only'
 }
 
 function formatCount(count: number) {

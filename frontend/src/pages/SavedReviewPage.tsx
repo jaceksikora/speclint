@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { PageHeading } from '@/components/ui/page-heading'
 import { useCurrentUser } from '@/features/auth/session'
 import { DeleteReview } from '@/features/review/DeleteReview'
 import { LoadError } from '@/features/review/LoadError'
@@ -52,7 +53,7 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
   if (notFound && !deleteOpen) {
     return (
       <div className="flex flex-col items-start gap-4">
-        <h2 className="text-xl font-semibold tracking-tight">Review not found</h2>
+        <PageHeading>Review not found</PageHeading>
         <BackToList />
       </div>
     )
@@ -75,7 +76,7 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
       {review && (
         <>
           <div>
-            <h2 className="text-xl font-semibold tracking-tight">{review.identifier}</h2>
+            <PageHeading>{review.identifier}</PageHeading>
             <p className="text-sm text-muted-foreground">{formatDate(review.createdAt)}</p>
           </div>
           <ReviewStatusSelect accountId={accountId} reviewId={review.id} status={review.status} />

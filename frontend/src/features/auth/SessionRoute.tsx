@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router'
 
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { type SessionContext, type SessionNotice, useCurrentUser } from '@/features/auth/session'
 
@@ -26,10 +27,12 @@ export function SessionRoute({ allow, session }: SessionRouteProps) {
   if (user === undefined) {
     return withNotice(
       notice,
-      <main className="mx-auto flex min-h-svh max-w-2xl flex-col items-start justify-center gap-4 p-6">
+      <main className="mx-auto flex min-h-svh max-w-2xl flex-col items-start justify-center gap-4 p-4 sm:p-6">
         {isError ? (
           <>
-            <p role="alert">We couldn't check whether you're signed in.</p>
+            <Alert variant="destructive" role="alert">
+              We couldn't check whether you're signed in.
+            </Alert>
             <Button onClick={() => void refetch()}>Try again</Button>
           </>
         ) : (
@@ -55,8 +58,8 @@ function withNotice(notice: SessionNotice | null, content: ReactNode) {
   return (
     <>
       {notice && notice !== 'session-ended' && (
-        <div role="alert" className="mx-auto max-w-3xl px-6 pt-6 text-sm">
-          <p className="rounded-lg border bg-muted/50 p-4">{NOTICES[notice]}</p>
+        <div role="alert" className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-6">
+          <Alert variant="warning">{NOTICES[notice]}</Alert>
         </div>
       )}
       {content}

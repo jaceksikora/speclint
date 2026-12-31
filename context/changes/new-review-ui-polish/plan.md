@@ -379,33 +379,33 @@ No data or configuration changes. Reverting the commits restores the old look.
 
 #### Automated
 
-- [x] 2.1 Existing frontend tests pass without edits: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 At 390 px, the breakdown table fits its container with all five columns visible
+- [x] 2.1 Existing frontend tests pass without edits: `npm test` — 82c86a9
+- [x] 2.2 Lint passes: `npm run lint` — 82c86a9
+- [x] 2.3 Build passes: `npm run build` — 82c86a9
+- [x] 2.4 At 390 px, the breakdown table fits its container with all five columns visible — 82c86a9
 
 #### Manual
 
-- [x] 2.5 The score is the first thing noticed, and the three severities are easy to tell apart, also in greyscale
-- [x] 2.6 "Not saved" stands out from "Saved", and retrying a failed save still works
-- [x] 2.7 Opening Saved reviews and returning keeps the result, as the new wording says
-- [x] 2.8 The opened review looks right with the new result layout
+- [x] 2.5 The score is the first thing noticed, and the three severities are easy to tell apart, also in greyscale — 82c86a9
+- [x] 2.6 "Not saved" stands out from "Saved", and retrying a failed save still works — 82c86a9
+- [x] 2.7 Opening Saved reviews and returning keeps the result, as the new wording says — 82c86a9
+- [x] 2.8 The opened review looks right with the new result layout — 82c86a9
 
 ### Phase 3: Form, states and page shell
 
 #### Automated
 
-- [ ] 3.1 Existing frontend tests pass without edits: `npm test`
-- [ ] 3.2 Lint passes: `npm run lint`
-- [ ] 3.3 Build passes: `npm run build`
-- [ ] 3.4 Views contain no hex or `oklch` colors, palette classes or arbitrary values: checked with a search of `src/features` and `src/pages`
+- [x] 3.1 Existing frontend tests pass without edits: `npm test`
+- [x] 3.2 Lint passes: `npm run lint`
+- [x] 3.3 Build passes: `npm run build`
+- [x] 3.4 Views contain no hex or `oklch` colors, palette classes or arbitrary values: checked with a search of `src/features` and `src/pages`
 
 #### Manual
 
-- [ ] 3.5 The empty form shows its heading, notice, text box and button without scrolling at 1280×800
-- [ ] 3.6 Running and error states are obvious at both widths, and the spinner doesn't turn with reduced motion enabled
-- [ ] 3.7 Keyboard focus is visible on links, buttons, the status select and the text box, including when the text is too long
-- [ ] 3.8 Focus stays on the submit button during a review and after an error
+- [x] 3.5 The empty form shows its heading, notice, text box and button without scrolling at 1280×800
+- [x] 3.6 Running and error states are obvious at both widths, and the spinner doesn't turn with reduced motion enabled
+- [x] 3.7 Keyboard focus is visible on links, buttons, the status select and the text box, including when the text is too long
+- [x] 3.8 Focus stays on the submit button during a review and after an error
 
 ### Phase 4: Visual verification
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 
+import { Alert } from '@/components/ui/alert'
 import { Label } from '@/components/ui/label'
 import { useSessionContext } from '@/features/auth/session'
 import {
@@ -40,7 +41,7 @@ export function ReviewStatusSelect({ accountId, reviewId, status }: ReviewStatus
         onChange={(event) =>
           change.mutate(event.target.value as ReviewStatus, { onSuccess: () => showNotice(null) })
         }
-        className="h-9 rounded-lg border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+        className="h-9 rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
       >
         {Object.entries(REVIEW_STATUS_LABELS).map(([value, label]) => (
           <option key={value} value={value}>
@@ -53,9 +54,9 @@ export function ReviewStatusSelect({ accountId, reviewId, status }: ReviewStatus
         {change.isSuccess && 'Status saved.'}
       </p>
       {change.isError && (
-        <p role="alert" className="text-sm text-destructive">
+        <Alert variant="destructive" role="alert">
           The status was not changed. {describeError(change.error)}
-        </p>
+        </Alert>
       )}
     </div>
   )

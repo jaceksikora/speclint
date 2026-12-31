@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 
+import { Alert } from '@/components/ui/alert'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -75,9 +76,9 @@ export function DeleteReview({
           analysis limit stays the same.
         </AlertDialogDescription>
         {deletion.isError && (
-          <p role="alert" className="text-sm text-destructive">
+          <Alert variant="destructive" role="alert">
             We couldn't confirm that the review was deleted. {describeError(deletion.error)}
-          </p>
+          </Alert>
         )}
         {/* While deleting, aria-disabled keeps the keyboard focus here, ready for another attempt. */}
         <div className="flex flex-wrap justify-end gap-2">

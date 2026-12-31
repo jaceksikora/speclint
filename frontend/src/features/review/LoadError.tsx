@@ -1,3 +1,4 @@
+import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { describeError } from '@/lib/api'
 
@@ -9,10 +10,10 @@ interface LoadErrorProps {
 
 export function LoadError({ title, error, onRetry }: LoadErrorProps) {
   return (
-    <div className="flex flex-col items-start gap-3 text-sm">
-      <p role="alert" className="text-destructive">
+    <div className="flex flex-col items-start gap-3">
+      <Alert variant="destructive" role="alert">
         {title} {describeError(error)}
-      </p>
+      </Alert>
       <Button variant="outline" onClick={onRetry}>
         Try again
       </Button>

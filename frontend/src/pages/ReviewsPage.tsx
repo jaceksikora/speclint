@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
+import { PageHeading } from '@/components/ui/page-heading'
 import {
   Table,
   TableBody,
@@ -46,15 +47,14 @@ function ReviewList({ accountId }: { accountId: number }) {
 
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
-      <h2
+      <PageHeading
         ref={heading}
         id="reviews-heading"
         tabIndex={-1}
         aria-describedby={reviewDeleted ? 'review-deleted' : undefined}
-        className="text-xl font-semibold tracking-tight outline-none"
       >
         Saved reviews
-      </h2>
+      </PageHeading>
       {reviewDeleted && (
         <p id="review-deleted" role="status" className="text-sm">
           The review was deleted.
