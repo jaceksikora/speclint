@@ -1,10 +1,10 @@
 ---
 change_id: saved-review-history
 title: Save, list and reopen private reviews with an editable status
-status: impl_reviewed
+status: archived
 created: 2026-12-31
 updated: 2026-12-31
-archived_at: null
+archived_at: 2026-12-31T10:03:22Z
 ---
 
 ## Notes

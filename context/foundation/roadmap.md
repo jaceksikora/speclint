@@ -44,7 +44,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | done |
 | S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | done |
 | S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | done |
-| S-03 | saved-review-history | find and reopen their own saved reviews, and set their status | S-02 | FR-011, FR-012, FR-017 | in-progress |
+| S-03 | saved-review-history | find and reopen their own saved reviews, and set their status | S-02 | FR-011, FR-012, FR-017 | done |
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
 | S-05 | trusted-review-results | rely on findings that meet the accuracy and repeatability targets | S-02 | FR-003, FR-004, FR-005, US-01 | blocked |
 | S-06 | dismiss-findings | dismiss a false alarm and reopen it | S-04 | FR-008, US-01 | proposed |
@@ -136,7 +136,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
   - Added 2026-12-31, saved review isolation: first save one synthetic review in each account. Then repeat the switch and, instead of submitting, open the review list in tab A. Repeat it again with one of A's reviews open, and change its status.
   - Expected in tab A each time: a message that the account has changed, and B's email. A's reviews are gone, B's reviews never appear under A's email, and the status of A's review is unchanged.
   - Accepted residual risk, 2026-12-31: no second Google account is available, so this check is still pending. The same steps passed with two simulated users, which the user accepts as evidence of application behaviour. See `change.md` of `saved-review-history`.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-04: Revise and compare
 
@@ -259,3 +259,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **S-01: user can sign in with Google, reach a private start page and sign out; signed-out visitors to a protected page are sent to sign-in** — Archived 2026-12-30 → `context/archive/2026-12-30-google-sign-in/`. Lesson: —.
 - **F-01: (foundation) the current app skeleton runs with its database at a public HTTPS address, and a passing CI run gates each deployment** — Archived 2026-12-30 → `context/archive/2026-12-30-deployed-app-skeleton/`. Lesson: —.
 - **S-02: user can read the privacy notice, paste a user story and see its quality score, findings and score breakdown, clearly marked as not saved** — Archived 2026-12-30 → `context/archive/2026-12-30-first-scored-review/`. Lesson: —.
+- **S-03: user can have a review saved without its story text, then find it in their own list, reopen it and set its status (NEW, IN_PROGRESS or COMPLETED)** — Archived 2026-12-31 → `context/archive/2026-12-31-saved-review-history/`. Lesson: —.
