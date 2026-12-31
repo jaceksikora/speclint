@@ -120,7 +120,7 @@ function ReviewTable({ reviews }: { reviews: ReviewSummary[] }) {
               <TableHead scope="row" className="pl-2 whitespace-normal sm:whitespace-nowrap lg:pl-5">
                 <Link
                   to={`/reviews/${review.id}`}
-                  className="inline-flex items-center gap-3 py-2 font-semibold underline-offset-4 hover:underline lg:gap-6"
+                  className="inline-flex items-center gap-3 py-2 font-semibold underline-offset-4 hover:underline max-sm:underline lg:gap-6"
                 >
                   <FileText
                     aria-hidden="true"

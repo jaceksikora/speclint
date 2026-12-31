@@ -1,7 +1,10 @@
 import * as React from "react"
 import { cn } from "cn"
 
-/** Has no focus outline, because it receives focus only from code, never from the Tab key. */
+/**
+ * Has no focus outline, because it receives focus only from code, never from the Tab key.
+ * Don't pass a text color: `cn` takes `text-page-title` for a color too and would drop the size.
+ */
 function PageHeading({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2

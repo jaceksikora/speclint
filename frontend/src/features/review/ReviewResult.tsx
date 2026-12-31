@@ -59,13 +59,16 @@ export function ReviewResult({ review, saveStatus, hideHeading = false }: Review
           Review result
         </h2>
         <Card className="flex flex-col gap-5 sm:p-6">
-          <dl className="grid grid-cols-2 gap-y-6 sm:grid-cols-3 sm:items-center">
+          <dl className="grid grid-cols-2 gap-y-6 sm:grid-cols-[auto_1fr_1fr] sm:items-center sm:gap-x-6 lg:grid-cols-3 lg:gap-x-0">
             <div className="col-span-2 grid grid-cols-[auto_1fr] gap-x-6 sm:col-span-1 lg:justify-self-center">
               <dt className="col-start-2 row-start-2 font-mono text-sm lg:text-lg roomy:text-xl">Score</dt>
               <dd className="contents">
                 <span className="sr-only">{`${review.score} / 100`}</span>
                 <ScoreRing score={review.score} className="col-start-1 row-span-2 row-start-1" />
-                <span aria-hidden="true" className="col-start-2 row-start-1 self-end text-3xl roomy:text-4xl">
+                <span
+                  aria-hidden="true"
+                  className="col-start-2 row-start-1 self-end text-3xl whitespace-nowrap roomy:text-4xl"
+                >
                   / 100
                 </span>
               </dd>

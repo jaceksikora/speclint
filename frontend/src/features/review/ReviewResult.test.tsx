@@ -30,6 +30,17 @@ test.each([
   lines.forEach((line) => expect(line.getAttribute('stroke-dasharray')).toBeNull())
 })
 
+test('leaves a gap in the ring for a score just below 100', () => {
+  render(<ReviewResult review={review(95)} />)
+
+  const arc = screen.getByText('95').closest('[aria-hidden="true"]')!.querySelectorAll('circle')[1]!
+  // The rounded ends add to the length, so the arc itself must be a little shorter than the score.
+  const length = Number.parseFloat(arc.getAttribute('stroke-dasharray')!)
+  expect(arc.getAttribute('pathLength')).toBe('100')
+  expect(length).toBeGreaterThan(90)
+  expect(length).toBeLessThan(95)
+})
+
 test('names the result also when its heading is hidden', () => {
   render(<ReviewResult review={review(100)} hideHeading />)
 

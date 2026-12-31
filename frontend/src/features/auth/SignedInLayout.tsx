@@ -66,7 +66,11 @@ function PageLink({ to, children }: { to: string; children: string }) {
       className={({ isActive }) =>
         cn(
           'border-y-3 border-transparent pt-2 pb-2 hover:border-b-input md:py-5 roomy:py-4',
-          isActive && 'border-b-highlight font-semibold hover:border-b-highlight',
+          // High contrast mode gives transparent borders a color, so it would underline every tab.
+          'forced-colors:border-t-0',
+          isActive
+            ? 'border-b-highlight font-semibold hover:border-b-highlight'
+            : 'forced-colors:border-b-0',
         )
       }
     >

@@ -565,13 +565,13 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [x] 5.1 All frontend tests pass: `npm test`
-- [x] 5.2 Lint passes: `npm run lint`
-- [x] 5.3 Build passes: `npm run build`
-- [x] 5.4 The full screenshot run passes for every state and size
-- [x] 5.5 Measured contrast meets 4.5:1 for normal text and 3:1 for large text, control borders and focus
-- [x] 5.6 No change in `backend/`, `frontend/src/lib/api.ts` or the previous change's folder, and only the two approved fonts are added to `package.json`
-- [x] 5.7 `src/features` and `src/pages` contain no hex values, palette classes or arbitrary color values
+- [x] 5.1 All frontend tests pass: `npm test` — dbbb2ea
+- [x] 5.2 Lint passes: `npm run lint` — dbbb2ea
+- [x] 5.3 Build passes: `npm run build` — dbbb2ea
+- [x] 5.4 The full screenshot run passes for every state and size — dbbb2ea
+- [x] 5.5 Measured contrast meets 4.5:1 for normal text and 3:1 for large text, control borders and focus — dbbb2ea
+- [x] 5.6 No change in `backend/`, `frontend/src/lib/api.ts` or the previous change's folder, and only the two approved fonts are added to `package.json` — dbbb2ea
+- [x] 5.7 `src/features` and `src/pages` contain no hex values, palette classes or arbitrary color values — dbbb2ea
 
 #### Manual
 

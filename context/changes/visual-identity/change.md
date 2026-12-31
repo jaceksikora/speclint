@@ -1,7 +1,7 @@
 ---
 change_id: visual-identity
 title: New dark violet visual identity across all four screens
-status: implementing
+status: impl_reviewed
 created: 2026-12-31
 updated: 2026-12-31
 archived_at: null

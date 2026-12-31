@@ -11,6 +11,7 @@ const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const VIEWPORTS = {
   1536: { width: 1536, height: 1024 },
   1280: { width: 1280, height: 800 },
+  640: { width: 640, height: 900 },
   390: { width: 390, height: 844 },
   375: { width: 375, height: 812 },
   360: { width: 360, height: 740 },
@@ -43,9 +44,9 @@ const rule = (ruleId, ruleTitle, severity, status, findingCount = 0) => ({
 })
 const RULES = [
   rule('SPEC-001', 'Missing business value', 'LOW', 'PASSED'),
-  rule('SPEC-002', 'Ambiguous language', 'MEDIUM', 'FAILED', 1),
+  rule('SPEC-002', 'Ambiguous language', 'MEDIUM', 'FAILED', 2),
   rule('SPEC-003', 'Multiple responsibilities', 'LOW', 'FAILED', 1),
-  rule('SPEC-004', 'Missing acceptance criteria', 'HIGH', 'FAILED', 2),
+  rule('SPEC-004', 'Missing acceptance criteria', 'HIGH', 'FAILED', 1),
   rule('SPEC-005', 'Untestable requirements', 'HIGH', 'NOT_APPLICABLE'),
   rule('SPEC-006', 'Logical contradictions', 'HIGH', 'PASSED'),
   rule('SPEC-007', 'Missing negative scenarios', 'MEDIUM', 'PASSED'),
@@ -58,21 +59,22 @@ const finding = (ruleId, explanation, recommendation) => {
   const { ruleTitle, severity } = RULES.find((entry) => entry.ruleId === ruleId)
   return { ruleId, ruleTitle, severity, explanation, recommendation }
 }
+// The first two are the ones in the mockup, so the images can be compared.
 const FINDINGS = [
   finding(
     'SPEC-004',
-    'Nothing says when the export is complete. The story names the goal, but a tester cannot tell which columns the file must contain, which period it must cover, whether cancelled invoices belong in it, or what the clerk should see once the file is ready. Two people could build different exports and both would match this description, so the team would only discover the disagreement during acceptance.',
-    'Add criteria for the file format, the columns, the period and the confirmation shown to the clerk.',
-  ),
-  finding(
-    'SPEC-004',
-    'The email to the manager has no criterion.',
-    'State who receives the email and what it contains.',
+    'A tester cannot tell which columns the export must contain.',
+    'Specify the file format, required columns and reporting period.',
   ),
   finding(
     'SPEC-002',
-    'Several words can be read in more than one way, so the selected invoices are not defined.',
-    'Replace them with an exact period, for example the last 30 days.',
+    'The word “recent” leaves the invoice period unclear.',
+    'Define an exact period, such as the last 30 days.',
+  ),
+  finding(
+    'SPEC-002',
+    'The word “fast” can be read in more than one way.',
+    'State the longest acceptable time for the export.',
   ),
   finding(
     'SPEC-010',
@@ -135,14 +137,16 @@ const EVERY_RULE_FAILED = scored(
   'FAILED',
   RULES.map(({ ruleId }) => finding(ruleId, 'A synthetic explanation.', 'A synthetic recommendation.')),
 )
+const LONG_TEXT =
+  'Nothing says when the export is complete. The story names the goal, but a tester cannot tell which columns the file must contain, which period it must cover, whether cancelled invoices belong in it, or what the clerk should see once the file is ready. Two people could build different exports and both would match this description, so the team would only discover the disagreement during acceptance.'
 const LONG_REVIEW = {
   ...SAVED_REVIEW,
   result: {
     ...RESULT,
     findings: FINDINGS.map((entry) => ({
       ...entry,
-      explanation: `${entry.explanation} ${FINDINGS[0].explanation} ${'Unbroken'.repeat(30)}`,
-      recommendation: `${entry.recommendation} ${FINDINGS[0].explanation}`,
+      explanation: `${entry.explanation} ${LONG_TEXT} ${'Unbroken'.repeat(30)}`,
+      recommendation: `${entry.recommendation} ${LONG_TEXT}`,
     })),
   },
 }
@@ -259,7 +263,7 @@ const STATES = {
     fakedFailure: '/api/reviews',
     prepare: (page) => page.getByRole('alert').waitFor(),
   },
-  'opened-review': openedState(SAVED_REVIEW, { sizes: [1536, 375, 360, 320] }),
+  'opened-review': openedState(SAVED_REVIEW, { sizes: [1536, 640, 375, 360, 320] }),
   'score-0': openedState(EVERY_RULE_FAILED),
   'score-100': openedState(scored(100, 'PASSED', [])),
   'long-content': openedState(LONG_REVIEW, {
@@ -289,6 +293,14 @@ function openedState(review, overrides) {
     hasTable: true,
     ...overrides,
   }
+}
+
+/** Whether the score reaches into the count beside it. */
+function scoreOverlaps() {
+  const [score, count] = [...document.querySelectorAll('dl > div')]
+  const right = Math.max(...[...score.querySelectorAll('dt, span:not(.sr-only)')].map((part) => part.getBoundingClientRect().right))
+  const next = count.getBoundingClientRect()
+  return next.top < score.getBoundingClientRect().bottom && right > next.left
 }
 
 /** Whether all five columns fit without sideways scrolling. */
@@ -369,6 +381,9 @@ async function capture(browser, name, width) {
 
     let table = ''
     if (state.hasTable) {
+      if (await page.evaluate(scoreOverlaps)) {
+        problems.push('the score overlaps the findings count')
+      }
       const { needs, has, fits } = await page.evaluate(measureTable)
       table = `  table needs ${needs} px, has ${has} px: ${fits ? 'fits' : 'CUT OFF'}`
       if (!fits && width >= 360) {
