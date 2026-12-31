@@ -1,7 +1,7 @@
 ---
 change_id: new-review-ui-polish
 title: New review UI polish
-status: implementing
+status: implemented
 created: 2026-12-31
 updated: 2026-12-31
 archived_at: null

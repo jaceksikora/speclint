@@ -411,15 +411,15 @@ No data or configuration changes. Reverting the commits restores the old look.
 
 #### Automated
 
-- [x] 4.1 18 "after" screenshots exist, with the same names as the "before" set
-- [x] 4.2 The screenshot script reports no unexpected request, console error or cut-off breakdown table
-- [x] 4.3 Measured contrast is at least 4.5:1 for text and 3:1 for control borders and focus indicators
-- [x] 4.4 Existing frontend tests, lint and build pass: `npm test`, `npm run lint`, `npm run build`
-- [x] 4.5 `git diff 57db67d` shows no change to `backend/`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/lib/api.ts` or existing test files
+- [x] 4.1 18 "after" screenshots exist, with the same names as the "before" set — 4819420
+- [x] 4.2 The screenshot script reports no unexpected request, console error or cut-off breakdown table — 4819420
+- [x] 4.3 Measured contrast is at least 4.5:1 for text and 3:1 for control borders and focus indicators — 4819420
+- [x] 4.4 Existing frontend tests, lint and build pass: `npm test`, `npm run lint`, `npm run build` — 4819420
+- [x] 4.5 `git diff 57db67d` shows no change to `backend/`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/lib/api.ts` or existing test files — 4819420
 
 #### Manual
 
-- [x] 4.6 New review looks consistent and professional in all six states at both widths
-- [x] 4.7 The opened review, delete dialog and sign-in page look right at both widths
-- [x] 4.8 The Saved reviews list still looks right with the shared table and heading styles
-- [x] 4.9 At 200% browser zoom, no content is lost or overlapping
+- [x] 4.6 New review looks consistent and professional in all six states at both widths — 4819420
+- [x] 4.7 The opened review, delete dialog and sign-in page look right at both widths — 4819420
+- [x] 4.8 The Saved reviews list still looks right with the shared table and heading styles — 4819420
+- [x] 4.9 At 200% browser zoom, no content is lost or overlapping — 4819420
