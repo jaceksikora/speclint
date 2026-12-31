@@ -1,31 +1,24 @@
-import { Button } from '@/components/ui/button'
-import { useCurrentUser, useSignOut } from '@/features/auth/session'
+import { Outlet, useLocation } from 'react-router'
+
+import { useCurrentUser, useSessionContext } from '@/features/auth/session'
 import { ReviewForm } from '@/features/review/ReviewForm'
 
+/**
+ * The review form. It surrounds the other signed-in pages and is only hidden there, so typed text and a
+ * running review are still here when the user comes back. The text is never put into browser storage.
+ */
 export function HomePage() {
   const { data: user } = useCurrentUser()
-  const signOut = useSignOut()
+  const session = useSessionContext()
+  const { pathname } = useLocation()
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col gap-8 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">SpecLint</h1>
-          <p className="text-sm text-muted-foreground">Signed in as {user?.email}</p>
-        </div>
-        <Button variant="outline" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
-          {signOut.isPending ? 'Signing out…' : 'Sign out'}
-        </Button>
-        {signOut.isError && (
-          <p role="alert" className="w-full text-sm text-destructive">
-            We couldn't sign you out. Please try again.
-          </p>
-        )}
-      </header>
-      <main>
+    <>
+      <div hidden={pathname !== '/'}>
         {/* A different user starts with an empty form, even after switching accounts in another tab. */}
         {user && <ReviewForm key={user.accountId} accountId={user.accountId} />}
-      </main>
-    </div>
+      </div>
+      <Outlet context={session} />
+    </>
   )
 }

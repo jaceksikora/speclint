@@ -11,6 +11,7 @@ import {
   useSessionContext,
   userKey,
 } from '@/features/auth/session'
+import { refreshReviewList } from '@/features/review/savedReviews'
 import { apiFetch } from '@/lib/api'
 
 export const MAX_STORY_LENGTH = 5000
@@ -113,11 +114,13 @@ export function useReviewStory(accountId: number) {
         }
       }
     },
+    onSettled: () => refreshReviewList(queryClient, accountId),
   })
 }
 
 /** Saves a finished result that couldn't be saved before. Never starts another analysis. */
 export function useSaveRetry(accountId: number) {
+  const queryClient = useQueryClient()
   const request = useAccountRequest(accountId)
   return useMutation({
     mutationKey: userKey(accountId, 'save'),
@@ -126,6 +129,7 @@ export function useSaveRetry(accountId: number) {
     // Otherwise an attempt made offline would wait instead of showing an error.
     networkMode: 'always',
     gcTime: 0,
+    onSettled: () => refreshReviewList(queryClient, accountId),
   })
 }
 

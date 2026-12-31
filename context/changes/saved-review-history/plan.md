@@ -576,17 +576,17 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Automated
 
-- [x] 4.1 Saved, blocked and failed results show the right message, and only a failed one offers a save retry
-- [x] 4.2 A double click on the retry sends one save request and no analysis request
-- [x] 4.3 A result that couldn't be saved stays visible until the text is edited, then disappears, also when a late save answer arrives
-- [x] 4.4 When the session ends, the text, result and cached data are gone and the message is shown
-- [x] 4.5 The message doesn't appear on a first visit or after signing out
-- [x] 4.6 When the regular user check finds another account, the previous account's cached data is removed and the new account's data stays
-- [x] 4.7 A save retry refused because of an account change clears the page and shows the saved review message
-- [x] 4.8 All existing tests on edits, failed reviews and account switches still pass
-- [x] 4.9 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
-- [x] 4.11 A save retry that fails with a server error or no connection keeps the result and the button
-- [x] 4.12 When the regular user check finds another account, the account message is shown, and it disappears as described in item 3
+- [x] 4.1 Saved, blocked and failed results show the right message, and only a failed one offers a save retry — 0e89b7f
+- [x] 4.2 A double click on the retry sends one save request and no analysis request — 0e89b7f
+- [x] 4.3 A result that couldn't be saved stays visible until the text is edited, then disappears, also when a late save answer arrives — 0e89b7f
+- [x] 4.4 When the session ends, the text, result and cached data are gone and the message is shown — 0e89b7f
+- [x] 4.5 The message doesn't appear on a first visit or after signing out — 0e89b7f
+- [x] 4.6 When the regular user check finds another account, the previous account's cached data is removed and the new account's data stays — 0e89b7f
+- [x] 4.7 A save retry refused because of an account change clears the page and shows the saved review message — 0e89b7f
+- [x] 4.8 All existing tests on edits, failed reviews and account switches still pass — 0e89b7f
+- [x] 4.9 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/` — 0e89b7f
+- [x] 4.11 A save retry that fails with a server error or no connection keeps the result and the button — 0e89b7f
+- [x] 4.12 When the regular user check finds another account, the account message is shown, and it disappears as described in item 3 — 0e89b7f
 
 #### Manual
 
@@ -596,16 +596,16 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Automated
 
-- [ ] 5.1 The list shows loading, empty, error with retry, and filled states
-- [ ] 5.2 An opened review shows its result as plain text, and an unknown one says it wasn't found
-- [ ] 5.3 Changing the status sends only the status, updates the list, and returns to the old value on failure
-- [ ] 5.4 Typed text is still there after visiting saved reviews, and is cleared on sign-out, session end and account change
-- [ ] 5.5 After an account switch in another tab, opening the list, opening a review and changing a status show no data of either user under the wrong email
-- [ ] 5.6 The list refreshes after a review attempt, also when the attempt shows an error
-- [ ] 5.7 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
-- [ ] 5.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
-- [ ] 5.9 The production image builds: `docker build .`
-- [ ] 5.14 An error or an unknown review is shown after one request, without automatic retries
+- [x] 5.1 The list shows loading, empty, error with retry, and filled states
+- [x] 5.2 An opened review shows its result as plain text, and an unknown one says it wasn't found
+- [x] 5.3 Changing the status sends only the status, updates the list, and returns to the old value on failure
+- [x] 5.4 Typed text is still there after visiting saved reviews, and is cleared on sign-out, session end and account change
+- [x] 5.5 After an account switch in another tab, opening the list, opening a review and changing a status show no data of either user under the wrong email
+- [x] 5.6 The list refreshes after a review attempt, also when the attempt shows an error
+- [x] 5.7 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
+- [x] 5.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
+- [x] 5.9 The production image builds: `docker build .`
+- [x] 5.14 An error or an unknown review is shown after one request, without automatic retries
 
 #### Manual
 

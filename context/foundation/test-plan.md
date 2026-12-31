@@ -213,7 +213,25 @@ Use this for anything the review screen shows or hides after an edit, a late ans
 
 ### 6.5 Testing an operation on saved reviews
 
-- TBD — see §3 Phase 3 for refusing a second user, keeping story text out of storage and preserving saved versions.
+Use this for anything that reads or changes a saved review. S-03 shipped these tests. §3 Phase 3 closes the remaining gaps.
+
+- **Location, in `backend/src/test/java/com/speclint/review/`:**
+  - `SavedReviewTests.java`: listing, opening and changing a review, with two users
+  - `ReviewTests.java`: saving, retrying, and story text in tables, logs, session and memory
+  - `ReviewStoreTests.java`: all-or-nothing saves. `PrivacyCheckTests.java`: the privacy limits
+  - `backend/src/test/java/com/speclint/DatabaseMigrationTests.java`: upgrades with existing data
+- **Location, screens:** `frontend/src/pages/SavedReviews.test.tsx`. Its simulated server refuses requests for another account, like the real one.
+- **Reference tests:**
+  - Second user: `anotherUsersReviewLooksLikeAnUnknownOne`
+  - Displayed account: `refusesEveryOperationFromAPageThatDisplaysAnotherAccount`
+  - Story text: `theStoryLeavesNoTrace`
+  - Failed save: `aFailureWhileWritingFindingsLeavesNothingBehind`
+  - Account switch on screen: "refuses … after an account switch and moves to the new user"
+- **New operation:** add it to `operations()` in `SavedReviewTests`. Then the sign-in, CSRF and displayed-account tests cover it too. Add your own second-user test.
+- **Shared application:** keep the same annotations and `@MockitoBean` field names as `ReviewTests`, so the classes share one application and database. Clean up after each test.
+- **Failed writes:** `breakFindingTable()` makes PostgreSQL refuse findings with an error that contains the row. That also proves that logs stay clean.
+- **Prove the test:** remove the ownership filter, the account check or the privacy check temporarily, and check that a test fails.
+- **Run:** `.\mvnw.cmd test "-Dtest=SavedReviewTests"` in `backend/`, and `npx vitest run src/pages/SavedReviews.test.tsx` in `frontend/`.
 
 ### 6.6 Per-rollout-phase notes
 

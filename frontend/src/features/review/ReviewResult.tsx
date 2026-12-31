@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useId } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import {
@@ -21,10 +21,14 @@ const STATUS_LABELS: Record<RuleStatus, string> = {
 
 /** AI text is always rendered as plain text, never as HTML. */
 export function ReviewResult({ review, saveStatus }: { review: Review; saveStatus?: ReactNode }) {
+  // A saved review can be open while the form is hidden with its own result.
+  const headingId = useId()
+  const breakdownId = useId()
+
   return (
-    <section aria-labelledby="result-heading" className="flex flex-col gap-8 border-t pt-8">
+    <section aria-labelledby={headingId} className="flex flex-col gap-8 border-t pt-8">
       <div className="flex flex-col gap-3">
-        <h2 id="result-heading" className="text-xl font-semibold tracking-tight">
+        <h2 id={headingId} className="text-xl font-semibold tracking-tight">
           Review result
         </h2>
         {saveStatus}
@@ -54,10 +58,10 @@ export function ReviewResult({ review, saveStatus }: { review: Review; saveStatu
       </div>
 
       <div className="flex flex-col gap-3">
-        <h3 id="breakdown-heading" className="font-semibold">
+        <h3 id={breakdownId} className="font-semibold">
           Score breakdown
         </h3>
-        <Table aria-labelledby="breakdown-heading">
+        <Table aria-labelledby={breakdownId}>
           <TableHeader>
             <TableRow>
               <TableHead>Rule</TableHead>

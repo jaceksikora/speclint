@@ -4,8 +4,9 @@ SpecLint reviews user stories against a fixed set of quality rules and gives eac
 deterministic score. Requirements are in [`context/foundation/prd.md`](context/foundation/prd.md),
 and technology decisions are in [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md).
 
-**Status:** signed-in users can paste a user story and get a score with findings from Claude. Reviews
-aren't saved yet, and the rule definitions are still a draft.
+**Status:** signed-in users can paste a user story and get a score with findings from Claude. Reviews are
+saved without the story, and users can reopen them and set their status. The rule definitions are still a
+draft.
 
 ## Structure
 
@@ -154,6 +155,18 @@ Never set `ANTHROPIC_LOG`: it makes the Anthropic library print stories to the l
 SpecLint keeps story analysis off.
 
 Automated tests never call the real API, even if a key is set.
+
+### Saved reviews
+
+Each completed review is saved for the signed-in user, who alone can open it or change its status (New,
+In progress or Completed). The story itself is never saved.
+
+- **Privacy check:** a result that contains copied story text, an email address or a phone number is shown
+  but not saved. The page says why.
+- **Failed save:** the user can try again for 30 minutes without another analysis. The result waits in the
+  server's memory, so a restart or signing out removes it.
+- **Account changes:** saved review requests name the account that the page displays. If another account is
+  signed in, the server refuses them and the page clears the previous user's data.
 
 ### Google sign-in
 
