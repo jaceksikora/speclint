@@ -89,7 +89,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 **Order and dependencies:**
 
-- **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03, which is not done until it passes. On 2026-12-31 the same steps passed with two simulated users, and the user accepted the missing real check as a residual risk.
+- **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03. On 2026-12-31 the same steps passed with two simulated users, and the user closed S-03 with the real check still outstanding, as an accepted risk. It is tracked as checks 5.10 and 5.11 of change `saved-review-history` and in roadmap question 9.
 - **Phases 4 and 5** were split from Phase 1 on 2026-12-30, at the user's request, so that finishing Phase 1 can't mark them complete. They sit after Phase 1 because they don't depend on Phases 2 and 3. Numbers show identity, not order.
 - **Phase 4** is planned in the dedicated E2E lesson (M3L4). Phase 3's e2e journey builds on it.
 - **Phase 2** is roadmap item S-05. Use its change ID, `trusted-review-results`, instead of opening a second change. It is blocked until the user confirms the rule definitions (PRD Open Question 6). It covers the highest risks, so if that happens before Phase 1 starts, do Phase 2 first.
@@ -239,7 +239,7 @@ Use this for anything that reads or changes a saved review. S-03 shipped these t
 **Phase 1, screen state consistency (2026-12-30):**
 
 - An edit now clears the old result or error, and a review is refused if the account changed in another tab. Late answers and failed re-checks already worked and now have regression tests.
-- Manual check with two real Google accounts: not run. On 2026-12-30 the user deferred it to roadmap item S-03, which lists the steps. Automated tests cover the same behaviour with simulated accounts.
+- Manual check with two real Google accounts: not run. On 2026-12-30 the user deferred it to roadmap item S-03, which lists the steps. It is still outstanding after S-03 was closed on 2026-12-31, as an accepted risk. Automated tests cover the same behaviour with simulated accounts.
 
 ## 7. What We Deliberately Don't Test
 

@@ -130,7 +130,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Unknowns:**
   - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Resolved 2026-12-31: on session expiry, clear the text and explain why. If a new review fails, keep the text but show no old result. If saving fails, keep the result until the user edits the text. — Owner: user. Block: no.
 - **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both. Put the account ID in the key of every cached per-user query, and let the server refuse every saved review request from a page that displays another account. The key alone isn't enough: an old tab could load the new user's reviews under the previous user's email. (Finding F2 from the Phase 1 review in `test-plan.md`)
-- **Pending check to complete here:** account switch with two real Google accounts. Not run yet; the user deferred it to this slice on 2026-12-30. S-03 is not done until it passes. (Check 3.10 of change `testing-critical-journeys-and-screen-state`)
+- **Outstanding manual check:** account switch with two real Google accounts. Not run yet; the user deferred it to this slice on 2026-12-30. On 2026-12-31 the user decided to close S-03 without it and accepted the risk. It stays open in question 9 of "Open Roadmap Questions". (Check 3.10 of change `testing-critical-journeys-and-screen-state`)
   - Steps: turn paid calls off with `ANTHROPIC_API_KEY=not-configured`. Sign in as A in tab A. In tab B, sign out and sign in as B. Within 60 seconds of loading tab A, submit a synthetic story there.
   - Expected in tab A: B's email, an empty form, and the message that the account has changed and the review was not submitted.
   - Added 2026-12-31, saved review isolation: first save one synthetic review in each account. Then repeat the switch and, instead of submitting, open the review list in tab A. Repeat it again with one of A's reviews open, and change its status.
@@ -229,8 +229,9 @@ Foundations below assume these are present and do NOT re-scaffold them.
 5. **Are the cost estimates (30-60 minutes of discussion, 1-2 days of rework) accurate?** — Owner: user. Initial assumptions; does not block release. Block: none.
 6. **Are the draft rule definitions and examples right?** — Owner: user. Confirm before labelling the golden dataset. Block: S-05.
 7. **Are the initial limits right (60-second timeout, 20 analyses per user and 100 in total per day, 8-word and 4-word copy detection)?** — Owner: user. Check against test results before release. Block: none.
-8. **Does the app run reliably with 512 MB of memory?** — Owner: user. Verify before the Railway trial ends, because the Free plan allows 0.5 GB. Production used 462-473 MB after two reviews, with a 1 GB limit. See the risk register in `infrastructure.md`. Block: none.
-9. **Do these manual checks pass?** — Owner: user. They have no recorded result, and none needs a paid call. Block: none.
+8. **Does the app run reliably with 512 MB of memory?** — Owner: user. Verify before the Railway trial ends, because the Free plan allows 0.5 GB. Production used 462-473 MB after two reviews, with a 1 GB limit. With S-03 it used 474 MB after one review (2026-12-31). See the risk register in `infrastructure.md`. Block: none.
+9. **Do these manual checks pass?** — Owner: user. They have no recorded result, and none needs a paid call unless noted. Block: none.
+   - Account switch with two real Google accounts: the steps are in S-03, and saving one review per account needs two paid calls. The user accepted the risk on 2026-12-31, after the same steps passed with two simulated users.
    - Offline: submitting shows an error and keeps the text, and reconnecting sends nothing. An automated test covers this.
    - Reloading the page removes the story.
    - After signing out, Back shows no story or result.

@@ -614,4 +614,4 @@ Check 3.10, in the local app with two Google accounts, A and B:
 - [ ] 5.10 Check 3.10, submitting: after switching from A to B in another tab, submitting in the old tab shows B's email, an empty form and the account message
 - [ ] 5.11 Check 3.10, saved reviews: after the same switch, opening the list and changing the status of A's open review are refused, no review appears under the wrong email, and A's status is unchanged
 - [x] 5.12 A saved review and its status are still there after signing out and in with a real account — 529e88d
-- [ ] 5.13 After an approved deployment: V4 is applied, a review can be saved and reopened, the logs contain no story or finding text, and memory use is recorded
+- [x] 5.13 After an approved deployment: V4 is applied, a review can be saved and reopened, the logs contain no story or finding text, and memory use is recorded — fb1211f

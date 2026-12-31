@@ -1,8 +1,30 @@
 # Deployment plan: migration V4
 
-Prepared 2026-12-31. The user approved the health check and the push on the same day. The paid check still needs separate approval.
+Prepared 2026-12-31. The user approved the health check, the push and one paid review on the same day. All three are done. See "Results".
 
-## Findings
+## Results, 2026-12-31
+
+Times are local (UTC+1).
+
+| Check | Result |
+|---|---|
+| CI for `fb1211f` | Backend, frontend and image jobs passed ([run](https://github.com/jaceksikora/speclint/actions/runs/52943319305)) |
+| Deployment | `fb1211f` active at 10:56, started in 7 seconds |
+| Migration | V3 to V4 applied, no warnings or errors |
+| Availability | 91 of 91 requests to `/` returned 200 between 10:54:02 and 10:58:05, including the switch. No 502 errors |
+| Without sign-in | `/api/me` and `/api/reviews` return 401, `POST /api/analyses` returns 403 |
+| Sign-in with Google | Works |
+| One paid review, submitted by the user at 11:00 | `Review 3C86548F`, score 75, 3 findings, saved. The analysis took 9.9 seconds, with 3,403 input and 1,782 output tokens |
+| Reopening and status | The user reopened the review and set it to In progress. The status was still there after a reload |
+| Log privacy | The story's marker, SILVERPINE, is in none of the app, HTTP or database logs. After startup the app wrote one line about the review, with only its duration and token counts |
+| Memory | 408 MB after the start, 474 MB after the review, with a 1 GB limit. The 653 MB peak was during the switch between versions |
+
+- **Not checked on the live site:** signing out and in again with this review, and direct access to the database. Check 5.12 covers signing out and in, locally with a real account.
+- **Finding text:** all app log lines since the start were read, so this doesn't depend on a search word.
+- **Memory:** only about 40 MB below 512 MB, similar to the 462-473 MB before S-03. Roadmap question 8 stays open.
+- **Quick rollback** to `5d66ba6` is possible until about 10:56 on 2027-01-01.
+
+## Findings before deployment
 
 | Topic | State on 2026-12-31 |
 |---|---|

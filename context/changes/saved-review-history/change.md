@@ -51,3 +51,10 @@ The user accepts the simulated run as evidence of how the application behaves. C
 
 - **Risk:** a problem that appears only with Google's real sign-in or account selection would not have been noticed.
 - **To close it:** run both checks when a second Google account is available.
+
+### Deployed and verified, 2026-12-31
+
+`fb1211f` runs in production with migration V4. Check 5.13 passed with one paid review. Details are in `deployment-plan.md`.
+
+- **Backup:** skipped for this deployment by user decision.
+- **Still pending, risk accepted by the user:** 5.10 and 5.11, with two real Google accounts.
