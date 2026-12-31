@@ -2,8 +2,13 @@ package com.speclint.review;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.speclint.review.ReviewDraft.Versions;
 import com.speclint.review.ReviewService.CompletedReview;
+import com.speclint.review.SavedReviewService.SaveResult;
+import com.speclint.review.SavedReviewService.SaveState;
 import com.speclint.review.ScoredReview.RuleResult;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -31,7 +36,7 @@ class ReviewController {
 	}
 
 	record AnalysisResponse(int score, int totalFindings, int applicableRules, List<FindingResponse> findings,
-			List<RuleResponse> rules, Versions versions) {
+			List<RuleResponse> rules, Versions versions, SaveResponse save) {
 	}
 
 	record FindingResponse(String ruleId, String ruleTitle, Severity severity, String explanation,
@@ -42,8 +47,9 @@ class ReviewController {
 			int findingCount) {
 	}
 
-	/** Results are comparable only if all four are the same. */
-	record Versions(String model, String prompt, String ruleSet, String scoring) {
+	/** The review ID is missing for a blocked result, and the reason is there only for a blocked one. */
+	@JsonInclude(JsonInclude.Include.NON_NULL)
+	record SaveResponse(SaveState state, UUID reviewId, PrivacyCheck.Result reason) {
 	}
 
 	@PostMapping("/api/analyses")
@@ -51,10 +57,10 @@ class ReviewController {
 		CompletedReview completed = this.reviews.review(user.getSubject(), request.expectedAccountId(),
 				request.story());
 		ScoredReview review = completed.review();
+		SaveResult save = completed.save();
 		return new AnalysisResponse(review.score(), review.totalFindings(), review.applicableRules(),
 				findings(review.rules()), review.rules().stream().map(ReviewController::rule).toList(),
-				new Versions(completed.model(), AnalysisPrompt.PROMPT_VERSION, Rule.RULE_SET_VERSION,
-						Scorer.SCORING_VERSION));
+				completed.versions(), new SaveResponse(save.state(), save.reviewId(), save.reason()));
 	}
 
 	/** Most severe first. The rules already come in ID order, and the sort keeps that order within a severity. */

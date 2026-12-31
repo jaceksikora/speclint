@@ -4,3 +4,7 @@ spring:
     anthropic:
       base-url: http://127.0.0.1:1
       api-key: test-key
+speclint:
+  scheduling:
+    # The clean-up would use the mocked clock in the background. Tests call it directly.
+    enabled: false

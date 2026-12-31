@@ -16,6 +16,9 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:speclint}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+    hikari:
+      # The default of 30 seconds would hold back a finished score while the database is down.
+      connection-timeout: 5000
   jpa:
     open-in-view: false
     hibernate:

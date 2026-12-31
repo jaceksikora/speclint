@@ -5,7 +5,9 @@ import java.time.Clock;
 import com.speclint.account.AccountService;
 import com.speclint.review.AnalysisOutcome.Evaluated;
 import com.speclint.review.AnalysisOutcome.NotARequirement;
+import com.speclint.review.ReviewDraft.Versions;
 import com.speclint.review.ReviewException.Code;
+import com.speclint.review.SavedReviewService.SaveResult;
 import com.speclint.review.StoryAnalyzer.Analysis;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,17 +28,21 @@ class ReviewService {
 
 	private final StoryAnalyzer analyzer;
 
+	private final SavedReviewService savedReviews;
+
 	private final Clock clock;
 
-	ReviewService(AccountService accounts, UsageLimiter usage, StoryAnalyzer analyzer, Clock clock) {
+	ReviewService(AccountService accounts, UsageLimiter usage, StoryAnalyzer analyzer, SavedReviewService savedReviews,
+			Clock clock) {
 		this.accounts = accounts;
 		this.usage = usage;
 		this.analyzer = analyzer;
+		this.savedReviews = savedReviews;
 		this.clock = clock;
 	}
 
-	/** The scored review, with the name of the model that produced it. */
-	record CompletedReview(ScoredReview review, String model) {
+	/** The scored review, what produced it, and whether it was saved. */
+	record CompletedReview(ScoredReview review, Versions versions, SaveResult save) {
 	}
 
 	/**
@@ -61,13 +67,24 @@ class ReviewService {
 		try {
 			Analysis analysis = analyze(story);
 			return switch (analysis.outcome()) {
-				case Evaluated evaluated -> new CompletedReview(Scorer.score(evaluated), analysis.model());
+				// Saved before the analysis counts as finished, so a second submission stays blocked until then.
+				case Evaluated evaluated -> complete(googleSubject, accountId, story, evaluated, analysis.model());
 				case NotARequirement rejected -> throw ReviewException.notARequirement(rejected.reason());
 			};
 		}
 		finally {
 			finish(usageId);
 		}
+	}
+
+	/** The user has already paid for the result with one analysis, so it is returned even if it wasn't saved. */
+	private CompletedReview complete(String googleSubject, long accountId, String story, Evaluated evaluated,
+			String model) {
+		ScoredReview review = Scorer.score(evaluated);
+		Versions versions = new Versions(model, AnalysisPrompt.PROMPT_VERSION, Rule.RULE_SET_VERSION,
+				Scorer.SCORING_VERSION);
+		return new CompletedReview(review, versions,
+				this.savedReviews.save(googleSubject, accountId, story, review, versions));
 	}
 
 	private Analysis analyze(String story) {

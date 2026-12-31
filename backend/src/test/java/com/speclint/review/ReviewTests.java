@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -14,6 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,6 +26,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -37,6 +41,8 @@ import com.speclint.review.AnalysisOutcome.Evaluation;
 import com.speclint.review.AnalysisOutcome.Finding;
 import com.speclint.review.AnalysisOutcome.NotARequirement;
 import com.speclint.review.StoryAnalyzer.Analysis;
+import com.zaxxer.hikari.HikariDataSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,9 +60,12 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /** The endpoint, limits and privacy with a real database. Claude and the clock are replaced. */
@@ -84,6 +93,15 @@ class ReviewTests {
 	@Autowired
 	private ReviewService reviews;
 
+	@Autowired
+	private ReviewStore store;
+
+	@Autowired
+	private PendingSaves pending;
+
+	@Autowired
+	private HikariDataSource dataSource;
+
 	@MockitoBean
 	private StoryAnalyzer analyzer;
 
@@ -92,7 +110,13 @@ class ReviewTests {
 
 	@BeforeEach
 	void reset() {
-		this.jdbc.sql("DELETE FROM analysis_usage").update();
+		repairFindingTable();
+		for (String table : List.of("finding", "rule_result", "review_version", "review", "analysis_usage")) {
+			this.jdbc.sql("DELETE FROM " + table).update();
+		}
+		// Every waiting result has expired by then.
+		when(this.clock.instant()).thenReturn(NOON.plus(Duration.ofDays(365)));
+		this.pending.removeExpired();
 		when(this.clock.instant()).thenReturn(NOON);
 		when(this.analyzer.isAvailable()).thenReturn(true);
 		when(this.analyzer.analyze(anyString())).thenReturn(analysis());
@@ -137,8 +161,7 @@ class ReviewTests {
 	void refusesAReviewWhenThePageDisplaysAnotherAccount(String story) throws Exception {
 		submitBody("anna", json("ben", story)).andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"))
-			.andExpect(jsonPath("$.message").value("The signed-in account has changed, so the review was not submitted. "
-					+ "Reload the page and try again."))
+			.andExpect(jsonPath("$.message").value("The signed-in account has changed. Reload the page and try again."))
 			.andExpect(jsonPath("$.score").doesNotExist());
 		verifyNothingUsed();
 	}
@@ -369,6 +392,234 @@ class ReviewTests {
 	}
 
 	@Test
+	void savesACompletedReviewOnceForTheSignedInUser() throws Exception {
+		submit("anna", STORY).andExpect(status().isOk())
+			.andExpect(jsonPath("$.save.state").value("SAVED"))
+			.andExpect(jsonPath("$.save.reviewId").value(onlyReviewId("anna").toString()))
+			.andExpect(jsonPath("$.save.reason").doesNotExist());
+
+		SavedReview saved = this.store.find(this.accounts.findOrCreate("anna"), onlyReviewId("anna")).orElseThrow();
+		assertThat(saved.score()).isEqualTo(65);
+		assertThat(saved.createdAt()).isEqualTo(NOON);
+		assertThat(saved.versions()).isEqualTo(new ReviewDraft.Versions("test-model", "1", "1-draft", "1"));
+		assertThat(waitingResults()).isEmpty();
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "COPIED_TEXT, STORY-MARKER As a clerk; I want to print an invoice.",
+			"PERSONAL_DATA, Write to story-marker@example.com." })
+	void showsABlockedResultWithoutKeepingIt(String reason, String text, CapturedOutput output) throws Exception {
+		when(this.analyzer.analyze(anyString())).thenReturn(analysis(new Finding("A problem.", text)));
+		MockHttpSession session = new MockHttpSession();
+
+		String response = respond(session, json("anna", "STORY-MARKER " + STORY)).getContentAsString();
+
+		assertThat(response).contains("\"score\":65", text, "\"save\":{\"state\":\"BLOCKED\",\"reason\":\"" + reason + "\"}");
+		assertThat(count("review")).isZero();
+		assertThat(count("review_version")).isZero();
+		assertThat(count("rule_result")).isZero();
+		assertThat(count("finding")).isZero();
+		assertThat(waitingResults()).isEmpty();
+		assertThat(output.getAll()).doesNotContainIgnoringCase("STORY-MARKER");
+		assertThat(attributes(session)).allSatisfy(value -> assertThat(value).doesNotContainIgnoringCase("STORY-MARKER"));
+	}
+
+	@Test
+	void aFailedSaveStillShowsTheScoreAndLogsNoFindingText(CapturedOutput output) throws Exception {
+		breakFindingTable();
+
+		submit("anna", STORY).andExpect(status().isOk())
+			.andExpect(jsonPath("$.score").value(65))
+			.andExpect(jsonPath("$.save.state").value("FAILED"))
+			.andExpect(jsonPath("$.save.reviewId").value(waitingId("anna").toString()))
+			.andExpect(jsonPath("$.save.reason").doesNotExist());
+
+		assertThat(count("review")).isZero();
+		assertThat(output.getAll())
+			.contains("Could not save review " + waitingId("anna")
+					+ ": org.springframework.dao.DataIntegrityViolationException")
+			.doesNotContain("A problem.", "A fix.");
+	}
+
+	@Test
+	void aRetrySavesTheOriginalResultWithoutAnotherAnalysis() throws Exception {
+		UUID id = failToSave("anna");
+
+		when(this.clock.instant()).thenReturn(NOON.plusSeconds(60));
+		retrySave("anna", id).andExpect(status().isNoContent());
+
+		SavedReview saved = this.store.find(this.accounts.findOrCreate("anna"), id).orElseThrow();
+		assertThat(saved.score()).isEqualTo(65);
+		assertThat(saved.createdAt()).isEqualTo(NOON);
+		assertThat(saved.rules().get(1).findings()).hasSize(2).containsOnly(new Finding("A problem.", "A fix."));
+		assertThat(waitingResults()).isEmpty();
+		verify(this.analyzer, times(1)).analyze(anyString());
+		assertThat(countUsage()).isEqualTo(1);
+	}
+
+	@Test
+	void repeatedAndParallelRetriesLeaveOneReview() throws Exception {
+		UUID id = failToSave("anna");
+		CountDownLatch start = new CountDownLatch(1);
+		List<Future<Integer>> results = new ArrayList<>();
+		try (var executor = Executors.newFixedThreadPool(4)) {
+			for (int i = 0; i < 4; i++) {
+				results.add(executor.submit(() -> {
+					start.await(20, TimeUnit.SECONDS);
+					return retrySave("anna", id).andReturn().getResponse().getStatus();
+				}));
+			}
+			start.countDown();
+			assertThat(results).extracting(Future::get).containsOnly(204);
+		}
+		retrySave("anna", id).andExpect(status().isNoContent());
+
+		assertThat(onlyReviewId("anna")).isEqualTo(id);
+		assertThat(count("review_version")).isEqualTo(1);
+		assertThat(count("finding")).isEqualTo(5);
+	}
+
+	@Test
+	void nobodyElseCanRetryASave() throws Exception {
+		UUID id = failToSave("anna");
+		failToSave("ben");
+
+		retrySave("ben", id).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("SAVE_NOT_AVAILABLE"));
+		retrySave("ben", accountId("anna"), id).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"));
+		retrySave("anna", accountId("ben"), id).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"));
+		retrySave("anna", null, id).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("ACCOUNT_CHANGED"));
+		assertThat(count("review")).isZero();
+
+		retrySave("anna", id).andExpect(status().isNoContent());
+		retrySave("ben", id).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void retryingNeedsSignInAndACsrfToken() throws Exception {
+		UUID id = failToSave("anna");
+		String account = accountId("anna");
+
+		this.mvc.perform(post("/api/reviews/{id}/save", id).with(csrf()).header("X-Displayed-Account", account))
+			.andExpect(status().isUnauthorized());
+		this.mvc.perform(post("/api/reviews/{id}/save", id).with(user("anna")).header("X-Displayed-Account", account))
+			.andExpect(status().isForbidden());
+		assertThat(count("review")).isZero();
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "7f3a2c1b-0000-4000-8000-000000000000", "not-an-id" })
+	void anUnknownResultCannotBeSaved(String id) throws Exception {
+		failToSave("anna");
+
+		retrySave("anna", id).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("SAVE_NOT_AVAILABLE"));
+		assertThat(count("review")).isZero();
+	}
+
+	@Test
+	void aRetryWorksForLessThan30MinutesEvenIfOneFails() throws Exception {
+		UUID anna = failToSave("anna");
+		UUID ben = failToSave("ben");
+
+		when(this.clock.instant()).thenReturn(NOON.plus(Duration.ofMinutes(30)).minusMillis(1));
+		breakFindingTable();
+		retrySave("ben", ben).andExpect(status().isServiceUnavailable());
+		repairFindingTable();
+		retrySave("anna", anna).andExpect(status().isNoContent());
+
+		when(this.clock.instant()).thenReturn(NOON.plus(Duration.ofMinutes(30)));
+		retrySave("ben", ben).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("SAVE_NOT_AVAILABLE"));
+	}
+
+	@Test
+	void signingOutRemovesOnlyTheUsersOwnWaitingResult() throws Exception {
+		UUID anna = failToSave("anna");
+		UUID ben = failToSave("ben");
+
+		this.mvc.perform(post("/api/auth/logout").with(user("anna")).with(csrf())).andExpect(status().isNoContent());
+
+		retrySave("anna", anna).andExpect(status().isNotFound());
+		retrySave("ben", ben).andExpect(status().isNoContent());
+	}
+
+	@Test
+	void aFailedRetryKeepsTheResult(CapturedOutput output) throws Exception {
+		UUID id = failToSave("anna");
+		breakFindingTable();
+		retrySave("anna", id).andExpect(status().isServiceUnavailable())
+			.andExpect(jsonPath("$.code").value("SAVE_FAILED"));
+		repairFindingTable();
+
+		// The account lookup comes first, so it fails before the save starts.
+		String account = accountId("anna");
+		this.jdbc.sql("ALTER TABLE app_user RENAME TO app_user_missing").update();
+		try {
+			retrySave("anna", account, id).andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.code").value("SAVE_FAILED"));
+		}
+		finally {
+			this.jdbc.sql("ALTER TABLE app_user_missing RENAME TO app_user").update();
+		}
+
+		assertThat(output.getAll()).doesNotContain("A problem.", "A fix.");
+		retrySave("anna", id).andExpect(status().isNoContent());
+	}
+
+	/** An outage starts during the analysis, so even opening a transaction fails. */
+	@Test
+	void keepsTheResultWhenTheDatabaseIsUnreachable() throws Exception {
+		String account = accountId("anna");
+		String request = json("anna", STORY);
+		List<Connection> taken = new ArrayList<>();
+		when(this.analyzer.analyze(anyString())).thenAnswer(call -> {
+			takeAllConnections(taken);
+			return analysis();
+		});
+		try {
+			submitBody("anna", request).andExpect(status().isOk())
+				.andExpect(jsonPath("$.score").value(65))
+				.andExpect(jsonPath("$.save.state").value("FAILED"));
+			retrySave("anna", account, waitingId("anna")).andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.code").value("SAVE_FAILED"));
+		}
+		finally {
+			this.dataSource.setConnectionTimeout(5000);
+			for (Connection connection : taken) {
+				connection.close();
+			}
+		}
+
+		retrySave("anna", waitingId("anna")).andExpect(status().isNoContent());
+		assertThat(count("review")).isEqualTo(1);
+	}
+
+	@Test
+	void savesNothingWithoutAScore() throws Exception {
+		when(this.analyzer.analyze(anyString())).thenThrow(new AnalysisFailedException(Kind.INVALID))
+			.thenReturn(new Analysis(new NotARequirement("This is a recipe."), "test-model"));
+
+		submit("anna", STORY).andExpect(jsonPath("$.code").value("INVALID_ANALYSIS"));
+		submit("anna", STORY).andExpect(jsonPath("$.code").value("NOT_A_REQUIREMENT"));
+
+		assertThat(count("review")).isZero();
+		assertThat(waitingResults()).isEmpty();
+	}
+
+	/** Together with the analysis, both limits must stay under the 90 seconds of an abandoned analysis. */
+	@Test
+	void aSaveGivesUpQuickly() throws Exception {
+		assertThat(this.dataSource.getConnectionTimeout()).isEqualTo(5000);
+		assertThat(ReviewStore.class.getDeclaredMethod("save", ReviewDraft.class)
+			.getAnnotation(Transactional.class)
+			.timeout()).isEqualTo(5);
+	}
+
+	@Test
 	void theStoryLeavesNoTrace(CapturedOutput output) throws Exception {
 		MockHttpSession session = new MockHttpSession();
 		String story = "STORY-MARKER " + STORY;
@@ -380,17 +631,95 @@ class ReviewTests {
 		when(this.analyzer.analyze(anyString())).thenThrow(new AnalysisFailedException(Kind.INVALID));
 		assertThat(respond(session, json("anna", story)).getContentAsString()).contains("INVALID_ANALYSIS")
 			.doesNotContain("STORY-MARKER");
+		doReturn(analysis(new Finding(story, story))).when(this.analyzer).analyze(anyString());
+		assertThat(respond(session, json("anna", story)).getContentAsString()).contains("BLOCKED", "STORY-MARKER");
+		doReturn(analysis()).when(this.analyzer).analyze(anyString());
+		breakFindingTable();
+		assertThat(respond(session, json("anna", story)).getContentAsString()).contains("FAILED")
+			.doesNotContain("STORY-MARKER");
 
 		assertThat(output.getAll()).doesNotContain("STORY-MARKER");
-		assertThat(Collections.list(session.getAttributeNames())).allSatisfy(
-				name -> assertThat(String.valueOf(session.getAttribute(name))).doesNotContain("STORY-MARKER"));
+		assertThat(attributes(session)).allSatisfy(value -> assertThat(value).doesNotContain("STORY-MARKER"));
+		assertThat(waitingResults()).hasSize(1);
+		assertThat(waitingResults().toString()).contains("A problem.").doesNotContain("STORY-MARKER");
+		for (String table : List.of("review", "review_version", "rule_result", "finding")) {
+			assertThat(this.jdbc.sql("SELECT entry::text FROM " + table + " entry").query(String.class).list())
+				.isNotEmpty()
+				.allSatisfy(row -> assertThat(row).doesNotContain("STORY-MARKER"));
+		}
 		assertThat(this.jdbc.sql("SELECT analysis_usage::text FROM analysis_usage").query(String.class).list())
-			.hasSize(2)
+			.hasSize(4)
 			.allSatisfy(row -> assertThat(row).doesNotContain("STORY-MARKER"));
 		assertThat(this.jdbc
 			.sql("SELECT column_name FROM information_schema.columns WHERE table_name = 'analysis_usage'")
 			.query(String.class)
 			.list()).containsExactlyInAnyOrder("id", "user_id", "started_at", "finished_at");
+	}
+
+	/** Returns the ID of a review that is waiting for another attempt. */
+	private UUID failToSave(String user) throws Exception {
+		breakFindingTable();
+		submit(user, STORY).andExpect(jsonPath("$.save.state").value("FAILED"));
+		repairFindingTable();
+		return waitingId(user);
+	}
+
+	/** PostgreSQL then refuses every finding, and its error message contains the row. */
+	private void breakFindingTable() {
+		this.jdbc.sql("ALTER TABLE finding ADD CONSTRAINT broken CHECK (explanation = '') NOT VALID").update();
+	}
+
+	/** Also after each test, because other test classes use the same database. */
+	@AfterEach
+	void repairFindingTable() {
+		this.jdbc.sql("ALTER TABLE finding DROP CONSTRAINT IF EXISTS broken").update();
+	}
+
+	private void takeAllConnections(List<Connection> taken) throws SQLException {
+		for (int i = 0; i < this.dataSource.getMaximumPoolSize(); i++) {
+			taken.add(this.dataSource.getConnection());
+		}
+		this.dataSource.setConnectionTimeout(250);
+	}
+
+	private ResultActions retrySave(String user, Object id) throws Exception {
+		return retrySave(user, accountId(user), id);
+	}
+
+	private ResultActions retrySave(String user, String displayedAccount, Object id) throws Exception {
+		MockHttpServletRequestBuilder request = post("/api/reviews/{id}/save", id).with(user(user)).with(csrf());
+		return this.mvc
+			.perform(displayedAccount == null ? request : request.header("X-Displayed-Account", displayedAccount));
+	}
+
+	private String accountId(String user) {
+		return Long.toString(this.accounts.findOrCreate(user));
+	}
+
+	private UUID onlyReviewId(String user) {
+		return this.jdbc.sql("SELECT id FROM review WHERE user_id = :user")
+			.param("user", this.accounts.findOrCreate(user))
+			.query(UUID.class)
+			.single();
+	}
+
+	private Map<String, ?> waitingResults() {
+		return (Map<String, ?>) ReflectionTestUtils.getField(this.pending, "results");
+	}
+
+	private UUID waitingId(String user) {
+		return ((ReviewDraft) ReflectionTestUtils.invokeMethod(waitingResults().get(user), "draft")).reviewId();
+	}
+
+	private static List<String> attributes(MockHttpSession session) {
+		return Collections.list(session.getAttributeNames())
+			.stream()
+			.map(name -> String.valueOf(session.getAttribute(name)))
+			.toList();
+	}
+
+	private long count(String table) {
+		return this.jdbc.sql("SELECT count(*) FROM " + table).query(Long.class).single();
 	}
 
 	private MockHttpServletResponse respond(MockHttpSession session, String body) throws Exception {
@@ -461,6 +790,10 @@ class ReviewTests {
 
 	/** Fails SPEC-001 to SPEC-004, with two findings under SPEC-002. SPEC-008 doesn't apply. */
 	private static Analysis analysis() {
+		return analysis(new Finding("A problem.", "A fix."));
+	}
+
+	private static Analysis analysis(Finding finding) {
 		Map<Rule, Evaluation> evaluations = new EnumMap<>(Rule.class);
 		for (Rule rule : Rule.values()) {
 			int findings = switch (rule) {
@@ -471,7 +804,7 @@ class ReviewTests {
 			RuleStatus status = findings > 0 ? RuleStatus.FAILED
 					: rule == Rule.SPEC_008 ? RuleStatus.NOT_APPLICABLE : RuleStatus.PASSED;
 			evaluations.put(rule,
-					new Evaluation(status, Collections.nCopies(findings, new Finding("A problem.", "A fix."))));
+					new Evaluation(status, Collections.nCopies(findings, finding)));
 		}
 		return new Analysis(new Evaluated(evaluations), "test-model");
 	}

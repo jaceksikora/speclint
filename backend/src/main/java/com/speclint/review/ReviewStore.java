@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class ReviewStore {
 
+	/** With the wait for a connection, a save ends well before the user may start another analysis. */
+	static final int SAVE_TIMEOUT_SECONDS = 5;
+
 	private final JdbcClient jdbc;
 
 	ReviewStore(JdbcClient jdbc) {
@@ -27,7 +30,7 @@ class ReviewStore {
 	}
 
 	/** Saves the whole review or nothing. A review ID that is already saved stays as it is. */
-	@Transactional
+	@Transactional(timeout = SAVE_TIMEOUT_SECONDS)
 	void save(ReviewDraft draft) {
 		OffsetDateTime createdAt = draft.createdAt().atOffset(ZoneOffset.UTC);
 		// A parallel save of the same ID waits here until the first one ends.

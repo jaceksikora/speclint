@@ -529,34 +529,34 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Automated
 
-- [x] 1.1 Privacy tests cover 7 and 8 copied words, 3 and 4 quoted words, case and punctuation, both text fields, emails, phone numbers, and dates and plain numbers that must pass
-- [x] 1.2 A saved review reads back with the same score, rule results, findings and versions, and with status NEW
-- [x] 1.3 A failure while writing findings leaves no rows in any review table
-- [x] 1.4 Saving the same review ID twice leaves one review
-- [x] 1.5 Another account can't read the review through the store
-- [x] 1.6 Existing accounts and usage rows survive the V4 migration
-- [x] 1.7 An AI answer with a null character can be saved
-- [x] 1.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
-- [x] 1.9 A review stored with a severity different from `Rule` reads back with the stored severity
-- [x] 1.10 Privacy tests cover "don't" and "e-mail" at the word limits, phone separators, 8, 9, 15 and 16 digits, ISO dates with times, and "100,000,000"
+- [x] 1.1 Privacy tests cover 7 and 8 copied words, 3 and 4 quoted words, case and punctuation, both text fields, emails, phone numbers, and dates and plain numbers that must pass — 2d23b97
+- [x] 1.2 A saved review reads back with the same score, rule results, findings and versions, and with status NEW — 2d23b97
+- [x] 1.3 A failure while writing findings leaves no rows in any review table — 2d23b97
+- [x] 1.4 Saving the same review ID twice leaves one review — 2d23b97
+- [x] 1.5 Another account can't read the review through the store — 2d23b97
+- [x] 1.6 Existing accounts and usage rows survive the V4 migration — 2d23b97
+- [x] 1.7 An AI answer with a null character can be saved — 2d23b97
+- [x] 1.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/` — 2d23b97
+- [x] 1.9 A review stored with a severity different from `Rule` reads back with the stored severity — 2d23b97
+- [x] 1.10 Privacy tests cover "don't" and "e-mail" at the word limits, phone separators, 8, 9, 15 and 16 digits, ISO dates with times, and "100,000,000" — 2d23b97
 
 ### Phase 2: Save and Retry
 
 #### Automated
 
-- [ ] 2.1 A completed review is saved once for the signed-in user, and the response says SAVED
-- [ ] 2.2 A blocked result is returned with its score and reason, writes no review rows, can't be retried and leaves no marker in logs, session or waiting results
-- [ ] 2.3 A failed save returns the score with FAILED, and the log contains no finding text
-- [ ] 2.4 A retry saves the original result without calling the AI or using the daily limit
-- [ ] 2.5 Two parallel retries, and a retry after a successful save, leave exactly one review
-- [ ] 2.6 A second user and a page that displays another account can't retry the save
-- [ ] 2.7 A waiting result works just before 30 minutes and not at 30 minutes, and the clean-up removes it from memory
-- [ ] 2.8 The 21st waiting result removes the oldest, and sign-out removes the user's own
-- [ ] 2.9 A failed analysis or a text that is not a requirement saves nothing
-- [ ] 2.10 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
-- [ ] 2.11 A retry during a database outage, including a failed account lookup, answers 503 SAVE_FAILED and keeps the result
-- [ ] 2.12 The clean-up is registered when scheduling is on
-- [ ] 2.13 The configured connection limit and the save transaction limit are 5 seconds
+- [x] 2.1 A completed review is saved once for the signed-in user, and the response says SAVED
+- [x] 2.2 A blocked result is returned with its score and reason, writes no review rows, can't be retried and leaves no marker in logs, session or waiting results
+- [x] 2.3 A failed save returns the score with FAILED, and the log contains no finding text
+- [x] 2.4 A retry saves the original result without calling the AI or using the daily limit
+- [x] 2.5 Two parallel retries, and a retry after a successful save, leave exactly one review
+- [x] 2.6 A second user and a page that displays another account can't retry the save
+- [x] 2.7 A waiting result works just before 30 minutes and not at 30 minutes, and the clean-up removes it from memory
+- [x] 2.8 The 21st waiting result removes the oldest, and sign-out removes the user's own
+- [x] 2.9 A failed analysis or a text that is not a requirement saves nothing
+- [x] 2.10 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
+- [x] 2.11 A retry during a database outage, including a failed account lookup, answers 503 SAVE_FAILED and keeps the result
+- [x] 2.12 The clean-up is registered when scheduling is on
+- [x] 2.13 The configured connection limit and the save transaction limit are 5 seconds
 
 ### Phase 3: Saved Reviews API
 

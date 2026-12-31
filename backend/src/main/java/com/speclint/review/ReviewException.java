@@ -4,7 +4,7 @@ import java.time.Instant;
 
 import org.springframework.http.HttpStatus;
 
-/** A review that ended without a score, for a reason the user can be told. */
+/** A refused or failed request, for a reason the user can be told. */
 class ReviewException extends RuntimeException {
 
 	/** Stable codes for the frontend. The names and statuses are part of the API. */
@@ -14,15 +14,17 @@ class ReviewException extends RuntimeException {
 		STORY_EMPTY(HttpStatus.BAD_REQUEST, "Paste a user story first."),
 		STORY_TOO_LONG(HttpStatus.BAD_REQUEST, "The story is longer than 5,000 characters."),
 		NOT_A_REQUIREMENT(HttpStatus.UNPROCESSABLE_CONTENT, "This text can't be reviewed as a software requirement."),
-		ACCOUNT_CHANGED(HttpStatus.CONFLICT,
-				"The signed-in account has changed, so the review was not submitted. Reload the page and try again."),
+		ACCOUNT_CHANGED(HttpStatus.CONFLICT, "The signed-in account has changed. Reload the page and try again."),
 		ANALYSIS_RUNNING(HttpStatus.CONFLICT, "You already have an analysis running. Wait for it to finish."),
 		USER_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "You have used all your analyses for today."),
 		PRODUCT_LIMIT(HttpStatus.TOO_MANY_REQUESTS, "SpecLint has reached its limit of analyses for today."),
 		INVALID_ANALYSIS(HttpStatus.BAD_GATEWAY, "The AI service returned an unusable result, so there is no score."),
 		AI_BUSY(HttpStatus.SERVICE_UNAVAILABLE, "The AI service is busy."),
 		AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Analysis is not available right now."),
-		ANALYSIS_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "The analysis took longer than 60 seconds and was stopped.");
+		ANALYSIS_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "The analysis took longer than 60 seconds and was stopped."),
+		SAVE_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "The review could not be saved. Try again."),
+		SAVE_NOT_AVAILABLE(HttpStatus.NOT_FOUND,
+				"This result can no longer be saved. Run a new review to save one.");
 
 		private final HttpStatus status;
 

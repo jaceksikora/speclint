@@ -9,7 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes = ReviewController.class)
+@RestControllerAdvice(assignableTypes = { ReviewController.class, SavedReviewController.class })
 class ReviewExceptionHandler {
 
 	@JsonInclude(JsonInclude.Include.NON_NULL)
