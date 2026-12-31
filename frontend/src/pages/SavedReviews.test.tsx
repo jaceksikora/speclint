@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { AppRoutes } from '@/app/AppRoutes'
@@ -42,6 +42,7 @@ function saved(id: string, createdAt: string): SavedReview {
 }
 
 const ANNAS = saved('aaaaaaaa-0000-4000-8000-000000000001', '2027-01-05T12:00:00Z')
+const OTHER = saved('cccccccc-0000-4000-8000-000000000003', '2027-01-05T13:00:00Z')
 const BENS = saved('bbbbbbbb-0000-4000-8000-000000000002', '2027-01-05T12:00:00Z')
 
 /** A small server. Like the real one, it answers only for the account that is signed in. */
@@ -111,6 +112,10 @@ beforeEach(() => {
       review.status = (body as SavedReview).status
       return Response.json({ status: review.status })
     }
+    if (method === 'DELETE') {
+      reviews[account] = own.filter((other) => other !== review)
+      return empty(204)
+    }
     return Response.json(review)
   })
 })
@@ -122,12 +127,19 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
+/** Stands in for the browser's Back button. */
+function BackButton() {
+  const navigate = useNavigate()
+  return <button onClick={() => void navigate(-1)}>Browser back</button>
+}
+
 async function openPage(path: string) {
   const queryClient = new QueryClient()
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
         <AppRoutes />
+        <BackButton />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -147,6 +159,8 @@ const click = (role: 'link' | 'button', name: string) =>
   fireEvent.click(screen.getByRole(role, { name }))
 const statusSelect = () => screen.getByLabelText<HTMLSelectElement>('Review status')
 const setStatus = (value: string) => fireEvent.change(statusSelect(), { target: { value } })
+const goBack = () => fireEvent.click(screen.getByText('Browser back'))
+const pressEscape = () => fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
 const story = () => screen.getByLabelText<HTMLTextAreaElement>('User story')
 const sent = (method: string, path: string) =>
   requests.filter((request) => request.method === method && request.path === path)
@@ -304,6 +318,14 @@ const OLD_TAB_ACTIONS = [
   ['opening the list', '/', () => click('link', 'Saved reviews')],
   ['opening a review', '/reviews', () => click('link', 'Review AAAAAAAA')],
   ['changing a status', `/reviews/${ANNAS.id}`, () => setStatus('COMPLETED')],
+  [
+    'deleting a review',
+    `/reviews/${ANNAS.id}`,
+    () => {
+      click('button', 'Delete review')
+      click('button', 'Delete permanently')
+    },
+  ],
 ] as const
 
 async function actInOldTab(page: string, act: () => void, nextUserCheckFails = false) {
@@ -383,8 +405,208 @@ test.each([
   await screen.findByRole('link', { name: 'Review AAAAAAAA' })
 
   // The server saved the review, whether or not its answer arrives.
-  reviews[1]!.unshift(saved('cccccccc-0000-4000-8000-000000000003', '2027-01-05T13:00:00Z'))
+  reviews[1]!.unshift({ ...OTHER })
   finish()
 
   expect(await screen.findByRole('link', { name: 'Review CCCCCCCC' })).toBeDefined()
+})
+
+const REVIEW_PATH = `/api/reviews/${ANNAS.id}`
+
+/** Opens the review from the list, and then the dialog. */
+async function askToDelete(identifier = 'Review AAAAAAAA') {
+  fireEvent.click(await screen.findByRole('link', { name: identifier }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Delete review' }))
+}
+
+const cachedReviews = (queryClient: QueryClient) =>
+  queryClient.getQueryCache().findAll({ queryKey: ['user-data', 1, 'reviews', 'one'] })
+
+test.each([
+  ['Cancel', () => click('button', 'Cancel')],
+  ['Escape', pressEscape],
+])('asks before deleting, and %s keeps the review', async (_case, cancel) => {
+  await openPage('/reviews')
+  await askToDelete()
+
+  const dialog = screen.getByRole('alertdialog', { name: 'Delete Review AAAAAAAA?' })
+  expect(dialog.textContent).toContain("It can't be undone.")
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }))
+  cancel()
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+  expect(screen.getByRole('heading', { name: 'Review AAAAAAAA' })).toBeDefined()
+  expect(sent('DELETE', REVIEW_PATH)).toEqual([])
+})
+
+test('deletes a review once and returns to the list without it', async () => {
+  reviews[1]!.push({ ...OTHER })
+  const queryClient = await openPage('/reviews')
+  await askToDelete()
+
+  const confirm = screen.getByRole('button', { name: 'Delete permanently' })
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
+
+  expect(await screen.findByText('The review was deleted.')).toBeDefined()
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Saved reviews' }))
+  expect(screen.queryByText('Review AAAAAAAA')).toBeNull()
+  expect(screen.getByRole('link', { name: 'Review CCCCCCCC' })).toBeDefined()
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+  expect(sent('DELETE', REVIEW_PATH)).toHaveLength(1)
+  const deletion = requests.findIndex(({ method }) => method === 'DELETE')
+  expect(requests.slice(deletion + 1).map(({ path }) => path)).not.toContain(REVIEW_PATH)
+  expect(cachedReviews(queryClient)).toEqual([])
+
+  // Back leads to the page before the deleted review.
+  goBack()
+  expect(await screen.findByRole('link', { name: 'Review CCCCCCCC' })).toBeDefined()
+  expect(screen.queryByText('Review AAAAAAAA')).toBeNull()
+})
+
+test("a deleted review's address shows that it was not found", async () => {
+  await openPage('/reviews')
+  await askToDelete()
+  click('button', 'Delete permanently')
+  await screen.findByText('The review was deleted.')
+  cleanup()
+
+  await openPage(`/reviews/${ANNAS.id}`)
+
+  expect(await screen.findByRole('heading', { name: 'Review not found' })).toBeDefined()
+})
+
+test('an older list answer does not bring a deleted review back', async () => {
+  await openPage('/reviews')
+  fireEvent.click(await screen.findByRole('link', { name: 'Review AAAAAAAA' }))
+  await screen.findByRole('button', { name: 'Delete review' })
+  const answerOldList = holdAnswer()
+  click('link', 'Saved reviews')
+  await askToDelete()
+  click('button', 'Delete permanently')
+  await screen.findByText('The review was deleted.')
+
+  answerOldList(Response.json([ANNAS]))
+
+  expect(await screen.findByText(/no saved reviews yet/)).toBeDefined()
+  expect(screen.queryByText('Review AAAAAAAA')).toBeNull()
+})
+
+test.each([
+  ['a server error', async () => empty(500)],
+  ['a 404 that is not about the review', async () => empty(404)],
+])('keeps the review after %s and offers another attempt', async (_case, answer) => {
+  await openPage('/reviews')
+  await askToDelete()
+  nextAnswer = answer
+
+  click('button', 'Delete permanently')
+
+  expect((await screen.findByRole('alert')).textContent).toContain(
+    "We couldn't confirm that the review was deleted.",
+  )
+  expect(screen.getByRole('alertdialog')).toBeDefined()
+  expect(screen.getByText('Review AAAAAAAA')).toBeDefined()
+
+  click('button', 'Delete permanently')
+  expect(await screen.findByText('The review was deleted.')).toBeDefined()
+})
+
+test('a retry after a lost answer ends as a normal deletion', async () => {
+  const queryClient = await openPage('/reviews')
+  await askToDelete()
+  nextAnswer = async () => {
+    reviews[1] = []
+    throw new TypeError('Failed to fetch')
+  }
+  click('button', 'Delete permanently')
+  await screen.findByRole('alert')
+
+  // The page reloads the review in the background and learns that it is gone.
+  await act(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['user-data', 1, 'reviews', 'one'] })
+    // TanStack Query tells the page about the answer in the next timer tick.
+    await new Promise((resolve) => setTimeout(resolve))
+  })
+  expect(cachedReviews(queryClient)[0]!.state.status).toBe('error')
+  expect(screen.getByRole('alertdialog')).toBeDefined()
+
+  click('button', 'Delete permanently')
+  expect(await screen.findByText('The review was deleted.')).toBeDefined()
+  expect(sent('DELETE', REVIEW_PATH)).toHaveLength(2)
+})
+
+test('keeps the dialog open while a deletion runs', async () => {
+  await openPage('/reviews')
+  await askToDelete()
+  const answer = holdAnswer()
+  click('button', 'Delete permanently')
+  const deleting = await screen.findByRole('button', { name: 'Deleting…' })
+
+  click('button', 'Cancel')
+  pressEscape()
+  fireEvent.click(deleting)
+
+  expect(screen.getByRole('alertdialog')).toBeDefined()
+  expect(sent('DELETE', REVIEW_PATH)).toHaveLength(1)
+  reviews[1] = []
+  answer(empty(204))
+  expect(await screen.findByText('The review was deleted.')).toBeDefined()
+})
+
+test('a late answer removes the review but does not move a user who has left', async () => {
+  const queryClient = await openPage('/reviews')
+  await askToDelete()
+  const answer = holdAnswer()
+  click('button', 'Delete permanently')
+  await screen.findByRole('button', { name: 'Deleting…' })
+  goBack()
+  await screen.findByRole('link', { name: 'Review AAAAAAAA' })
+  click('link', 'New review')
+
+  reviews[1] = []
+  answer(empty(204))
+
+  await waitFor(() => expect(cachedReviews(queryClient)).toEqual([]))
+  expect(screen.getByRole('textbox', { name: 'User story' })).toBeDefined()
+  // The next list request never ends, so the shorter list comes from the deletion itself.
+  holdAnswer()
+  click('link', 'Saved reviews')
+  expect(await screen.findByText(/no saved reviews yet/)).toBeDefined()
+  expect(screen.queryByText('The review was deleted.')).toBeNull()
+})
+
+test('shows the deletion message only once', async () => {
+  await openPage('/reviews')
+  await askToDelete()
+  click('button', 'Delete permanently')
+  await screen.findByText('The review was deleted.')
+
+  click('link', 'New review')
+  goBack()
+
+  expect(await screen.findByRole('heading', { name: 'Saved reviews' })).toBeDefined()
+  expect(screen.queryByText('The review was deleted.')).toBeNull()
+})
+
+test.each([
+  ['removes the result of the deleted review', 'SAVED', ANNAS, false],
+  ['removes it also if its save seemed to fail', 'FAILED', ANNAS, false],
+  ['keeps the result of a different review', 'SAVED', OTHER, true],
+])('New review keeps the story and %s', async (_case, state, reviewed, resultStays) => {
+  reviews[1]!.push({ ...OTHER })
+  analyze = async () => Response.json({ ...RESULT, save: { state, reviewId: reviewed.id } })
+  await openPage('/')
+  fireEvent.change(story(), { target: { value: STORY } })
+  click('button', 'Review story')
+  await screen.findByRole('region', { name: 'Review result' })
+  click('link', 'Saved reviews')
+  await askToDelete()
+  click('button', 'Delete permanently')
+  await screen.findByText('The review was deleted.')
+
+  click('link', 'New review')
+
+  expect(story().value).toBe(STORY)
+  expect(screen.queryByRole('region', { name: 'Review result' }) !== null).toBe(resultStays)
 })

@@ -1,4 +1,5 @@
-import { Link } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 
 import {
   Table,
@@ -24,12 +25,40 @@ export function ReviewsPage() {
 
 function ReviewList({ accountId }: { accountId: number }) {
   const { data: reviews, error, isPending, refetch } = useSavedReviews(accountId)
+  const navigate = useNavigate()
+  const heading = useRef<HTMLHeadingElement>(null)
+  // Set by the page of a review that was just deleted. It names only the account.
+  const { deletedFor } = (useLocation().state ?? {}) as { deletedFor?: number }
+  const [reviewDeleted] = useState(deletedFor === accountId)
+
+  useEffect(() => {
+    if (reviewDeleted) {
+      heading.current?.focus()
+    }
+  }, [reviewDeleted])
+
+  // Otherwise a reload or the Back button would show the message again.
+  useEffect(() => {
+    if (deletedFor !== undefined) {
+      void navigate('/reviews', { replace: true })
+    }
+  }, [deletedFor, navigate])
 
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-6">
-      <h2 id="reviews-heading" className="text-xl font-semibold tracking-tight">
+      <h2
+        ref={heading}
+        id="reviews-heading"
+        tabIndex={-1}
+        className="text-xl font-semibold tracking-tight outline-none"
+      >
         Saved reviews
       </h2>
+      {reviewDeleted && (
+        <p role="status" className="text-sm">
+          The review was deleted.
+        </p>
+      )}
       {isPending && (
         <p role="status" className="text-sm text-muted-foreground">
           Loading your reviews…

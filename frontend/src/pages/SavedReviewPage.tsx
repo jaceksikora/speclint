@@ -1,10 +1,13 @@
-import { Link, useParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 
 import { useCurrentUser } from '@/features/auth/session'
+import { DeleteReview } from '@/features/review/DeleteReview'
 import { LoadError } from '@/features/review/LoadError'
 import { ReviewResult } from '@/features/review/ReviewResult'
 import { ReviewStatusSelect } from '@/features/review/ReviewStatusSelect'
-import { formatDate, useSavedReview } from '@/features/review/savedReviews'
+import { formatDate, forgetReview, useSavedReview } from '@/features/review/savedReviews'
 import { ApiError } from '@/lib/api'
 
 export function SavedReviewPage() {
@@ -14,7 +17,28 @@ export function SavedReviewPage() {
 }
 
 function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
-  const { data: review, error, isPending, refetch } = useSavedReview(accountId, id)
+  const { data: review, error: loadError, isPending, refetch } = useSavedReview(accountId, id)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const deleted = useRef(false)
+  // A failed background reload must not remove the dialog, or the user couldn't retry the deletion.
+  const error = deleteOpen ? null : loadError
+
+  useEffect(
+    () => () => {
+      // Not earlier, because this page would load the deleted review again.
+      if (deleted.current) {
+        forgetReview(queryClient, accountId, id)
+      }
+    },
+    [queryClient, accountId, id],
+  )
+
+  function leaveDeletedReview() {
+    deleted.current = true
+    void navigate('/reviews', { replace: true, state: { deletedFor: accountId } })
+  }
 
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -49,6 +73,14 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
           <div className="w-full">
             <ReviewResult review={review.result} />
           </div>
+          <DeleteReview
+            accountId={accountId}
+            reviewId={review.id}
+            identifier={review.identifier}
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            onDeleted={leaveDeletedReview}
+          />
         </>
       )}
     </div>

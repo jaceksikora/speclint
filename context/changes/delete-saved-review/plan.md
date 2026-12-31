@@ -260,24 +260,24 @@ No schema change, so the previous application version works with the same databa
 
 #### Automated
 
-- [x] 1.1 Focused tests pass in `backend/`: `.\mvnw.cmd test "-Dtest=SavedReviewTests,ReviewStoreTests,ReviewTests"`
-- [x] 1.2 The full backend check passes in `backend/`, with Docker running: `.\mvnw.cmd verify`
-- [x] 1.3 Temporarily removing the owner filter from the deletion makes the second-user test fail
-- [x] 1.4 Temporarily removing the transaction from the deletion makes the rollback test fail
+- [x] 1.1 Focused tests pass in `backend/`: `.\mvnw.cmd test "-Dtest=SavedReviewTests,ReviewStoreTests,ReviewTests"` — 9a83bcd
+- [x] 1.2 The full backend check passes in `backend/`, with Docker running: `.\mvnw.cmd verify` — 9a83bcd
+- [x] 1.3 Temporarily removing the owner filter from the deletion makes the second-user test fail — 9a83bcd
+- [x] 1.4 Temporarily removing the transaction from the deletion makes the rollback test fail — 9a83bcd
 
 ### Phase 2: Delete from the review page
 
 #### Automated
 
-- [ ] 2.1 Saved review tests pass in `frontend/`: `npx vitest run src/pages/SavedReviews.test.tsx`
-- [ ] 2.2 All frontend tests pass in `frontend/`: `npm test`
-- [ ] 2.3 Lint passes in `frontend/`: `npm run lint`, or the Docker command in `README.md` if Windows blocks Oxlint
-- [ ] 2.4 Type check and build pass in `frontend/`: `npm run build`
-- [ ] 2.5 Temporarily removing the form reset makes the New review test fail
+- [x] 2.1 Saved review tests pass in `frontend/`: `npx vitest run src/pages/SavedReviews.test.tsx`
+- [x] 2.2 All frontend tests pass in `frontend/`: `npm test`
+- [x] 2.3 Lint passes in `frontend/`: `npm run lint`, or the Docker command in `README.md` if Windows blocks Oxlint
+- [x] 2.4 Type check and build pass in `frontend/`: `npm run build`
+- [x] 2.5 Temporarily removing the form reset makes the New review test fail
 
 #### Manual
 
-- [ ] 2.6 With simulated accounts, cancelling keeps the review, and confirming removes it from the list, also after a reload
-- [ ] 2.7 The deleted review's address shows "Review not found" when opened directly, and the browser's Back button shows no deleted content
-- [ ] 2.8 The second simulated user can't open or delete the first user's review, and keeps their own
-- [ ] 2.9 The dialog works with the keyboard only, and is readable in a narrow window
+- [x] 2.6 With simulated accounts, cancelling keeps the review, and confirming removes it from the list, also after a reload
+- [x] 2.7 The deleted review's address shows "Review not found" when opened directly, and the browser's Back button shows no deleted content
+- [x] 2.8 The second simulated user can't open or delete the first user's review, and keeps their own
+- [x] 2.9 The dialog works with the keyboard only, and is readable in a narrow window

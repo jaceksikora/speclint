@@ -1,7 +1,14 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type QueryClient,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { useAccountRequest, userKey } from '@/features/auth/session'
 import type { Review } from '@/features/review/review'
+import { ApiError } from '@/lib/api'
 
 export type ReviewStatus = 'NEW' | 'IN_PROGRESS' | 'COMPLETED'
 
@@ -27,6 +34,7 @@ export interface SavedReview extends ReviewSummary {
 const reviewsKey = (accountId: number) => userKey(accountId, 'reviews')
 const listKey = (accountId: number) => userKey(accountId, 'reviews', 'list')
 const reviewKey = (accountId: number, id: string) => userKey(accountId, 'reviews', 'one', id)
+const deleteKey = (accountId: number) => userKey(accountId, 'delete')
 
 // The pages offer their own retry button, so show a failure at once, also when offline.
 const SHOW_FAILURES_AT_ONCE = { retry: false, networkMode: 'always' } as const
@@ -77,6 +85,47 @@ export function useChangeStatus(accountId: number, id: string) {
       void queryClient.invalidateQueries({ queryKey: reviewsKey(accountId) })
     },
   })
+}
+
+export function useDeleteReview(accountId: number) {
+  const queryClient = useQueryClient()
+  const request = useAccountRequest(accountId)
+  return useMutation({
+    mutationKey: deleteKey(accountId),
+    mutationFn: async (id: string) => {
+      try {
+        await request(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' })
+      } catch (error) {
+        // Already deleted, for example by an attempt whose answer was lost.
+        if (!(error instanceof ApiError && error.code === 'REVIEW_NOT_FOUND')) {
+          throw error
+        }
+      }
+    },
+    ...SHOW_FAILURES_AT_ONCE,
+    onSuccess: async (_answer, id) => {
+      // An older answer could bring the review back. Other requests go on, because nothing would restart them.
+      await queryClient.cancelQueries({ queryKey: listKey(accountId) })
+      queryClient.setQueryData<ReviewSummary[]>(listKey(accountId), (reviews) =>
+        reviews?.filter((review) => review.id !== id),
+      )
+      // An open page would load the review again, so that page removes it when it closes.
+      queryClient.removeQueries({ queryKey: reviewKey(accountId, id), type: 'inactive' })
+      refreshReviewList(queryClient, accountId)
+    },
+  })
+}
+
+/** The IDs of reviews deleted a moment ago, so a result shown elsewhere can disappear too. */
+export function useDeletedReviews(accountId: number) {
+  return useMutationState({
+    filters: { mutationKey: deleteKey(accountId), status: 'success' },
+    select: (mutation) => mutation.state.variables as string,
+  })
+}
+
+export function forgetReview(queryClient: QueryClient, accountId: number, id: string) {
+  queryClient.removeQueries({ queryKey: reviewKey(accountId, id) })
 }
 
 /** Needed after every attempt: a review can be saved even if its answer was lost. */

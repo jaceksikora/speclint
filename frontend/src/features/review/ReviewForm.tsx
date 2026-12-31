@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -7,6 +7,7 @@ import { isAccountChanged } from '@/features/auth/session'
 import { ReviewResult } from '@/features/review/ReviewResult'
 import { SaveStatus } from '@/features/review/SaveStatus'
 import { MAX_STORY_LENGTH, useReviewStory } from '@/features/review/review'
+import { useDeletedReviews } from '@/features/review/savedReviews'
 import { describeError } from '@/lib/api'
 
 export function ReviewForm({ accountId }: { accountId: number }) {
@@ -14,6 +15,18 @@ export function ReviewForm({ accountId }: { accountId: number }) {
   const [story, setStory] = useState('')
   const review = useReviewStory(accountId)
   const submitting = useRef(false)
+  const { reset } = review
+  const deletedReviews = useDeletedReviews(accountId)
+  const save = review.data?.save
+  const resultDeleted =
+    save !== undefined && save.state !== 'BLOCKED' && deletedReviews.includes(save.reviewId)
+
+  // The findings of a deleted review also leave this page and its memory. The typed story stays.
+  useEffect(() => {
+    if (resultDeleted) {
+      reset()
+    }
+  }, [resultDeleted, reset])
 
   const tooLong = story.length > MAX_STORY_LENGTH
   const validStory = story.trim() !== '' && !tooLong
