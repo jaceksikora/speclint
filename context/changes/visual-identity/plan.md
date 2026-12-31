@@ -550,10 +550,10 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [x] 4.1 All frontend tests pass, with only the list score expectation changed: `npm test`
-- [x] 4.2 Lint passes: `npm run lint`
-- [x] 4.3 Build passes: `npm run build`
-- [x] 4.4 Screenshots of all list, opened review and dialog states pass at their sizes
+- [x] 4.1 All frontend tests pass, with only the list score expectation changed: `npm test` — a17adc2
+- [x] 4.2 Lint passes: `npm run lint` — a17adc2
+- [x] 4.3 Build passes: `npm run build` — a17adc2
+- [x] 4.4 Screenshots of all list, opened review and dialog states pass at their sizes — a17adc2
 
 #### Manual
 
@@ -565,13 +565,13 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [ ] 5.1 All frontend tests pass: `npm test`
-- [ ] 5.2 Lint passes: `npm run lint`
-- [ ] 5.3 Build passes: `npm run build`
-- [ ] 5.4 The full screenshot run passes for every state and size
-- [ ] 5.5 Measured contrast meets 4.5:1 for normal text and 3:1 for large text, control borders and focus
-- [ ] 5.6 No change in `backend/`, `frontend/src/lib/api.ts` or the previous change's folder, and only the two approved fonts are added to `package.json`
-- [ ] 5.7 `src/features` and `src/pages` contain no hex values, palette classes or arbitrary color values
+- [x] 5.1 All frontend tests pass: `npm test`
+- [x] 5.2 Lint passes: `npm run lint`
+- [x] 5.3 Build passes: `npm run build`
+- [x] 5.4 The full screenshot run passes for every state and size
+- [x] 5.5 Measured contrast meets 4.5:1 for normal text and 3:1 for large text, control borders and focus
+- [x] 5.6 No change in `backend/`, `frontend/src/lib/api.ts` or the previous change's folder, and only the two approved fonts are added to `package.json`
+- [x] 5.7 `src/features` and `src/pages` contain no hex values, palette classes or arbitrary color values
 
 #### Manual
 
