@@ -114,7 +114,7 @@ export function ReviewForm({ accountId }: { accountId: number }) {
           {review.isError && (
             <Alert variant="destructive" role="alert">
               <p className="font-medium">{describeError(review.error)}</p>
-              <p className="mt-1 text-foreground">Your text is still here.</p>
+              <p className="mt-1 text-foreground">There is no score. Your text is still here.</p>
             </Alert>
           )}
 

@@ -60,8 +60,9 @@ export function SaveStatus({ save, accountId }: { save: SaveOutcome; accountId: 
           </Button>
         )}
         <p className="text-muted-foreground">
-          This result stays here until you edit the story, run a new review, sign out, or reload or
-          close the page.{saved && ' The saved review stays in your account.'}
+          This result stays here until you edit the story, run a new review,
+          {saved && ' delete the saved review,'} sign out or your session ends, or reload or close
+          the page.{saved && ' The saved review stays in your account unless you delete it.'}
         </p>
       </div>
     </Alert>

@@ -37,7 +37,7 @@ Animations are stopped, so the images are repeatable. The spinner's movement nee
 
 ## Comparison
 
-Taken on 2026-12-31: "before" at `57db67d`, "after" on the finished Phase 3 code (`0e2f724`).
+Taken on 2026-12-31: "before" at `57db67d`, "after" on the finished Phase 3 code (`0e2f724`). The `running`, `error`, `result-saved` and `result-not-saved` "after" images were retaken the same day, after the fixes from the implementation review.
 
 ### Desktop, 1280×800
 
@@ -46,7 +46,7 @@ Taken on 2026-12-31: "before" at `57db67d`, "after" on the finished Phase 3 code
 | `empty` | ![empty before](../screenshots/before/empty-desktop.png) | ![empty after](../screenshots/after/empty-desktop.png) | Heading, introduction, notice and form card. Nothing needs scrolling at 1280×800. |
 | `too-long` | ![too-long before](../screenshots/before/too-long-desktop.png) | ![too-long after](../screenshots/after/too-long-desktop.png) | The counter and message are red, and the indigo focus ring still shows. |
 | `running` | ![running before](../screenshots/before/running-desktop.png) | ![running after](../screenshots/after/running-desktop.png) | Spinner in a box, and the locked text box is grey. |
-| `error` | ![error before](../screenshots/before/error-desktop.png) | ![error after](../screenshots/after/error-desktop.png) | Red alert with an icon. "No score" is said once. |
+| `error` | ![error before](../screenshots/before/error-desktop.png) | ![error after](../screenshots/after/error-desktop.png) | Red alert with an icon. It says there is no score and that the text is still here. |
 | `result-saved` | ![result-saved before](../screenshots/before/result-saved-desktop.png) | ![result-saved after](../screenshots/after/result-saved-desktop.png) | The score comes first. The save status is green. |
 | `result-not-saved` | ![result-not-saved before](../screenshots/before/result-not-saved-desktop.png) | ![result-not-saved after](../screenshots/after/result-not-saved-desktop.png) | The save status is amber, with the retry button. |
 | `opened-review` | ![opened-review before](../screenshots/before/opened-review-desktop.png) | ![opened-review after](../screenshots/after/opened-review-desktop.png) | Same result layout. The status select has a visible border. |
@@ -60,7 +60,7 @@ Taken on 2026-12-31: "before" at `57db67d`, "after" on the finished Phase 3 code
 | `empty` | ![empty before](../screenshots/before/empty-mobile.png) | ![empty after](../screenshots/after/empty-mobile.png) | Heading, introduction, notice and form card. |
 | `too-long` | ![too-long before](../screenshots/before/too-long-mobile.png) | ![too-long after](../screenshots/after/too-long-mobile.png) | The counter and message are red, and the indigo focus ring still shows. |
 | `running` | ![running before](../screenshots/before/running-mobile.png) | ![running after](../screenshots/after/running-mobile.png) | Spinner in a box, and the locked text box is grey. |
-| `error` | ![error before](../screenshots/before/error-mobile.png) | ![error after](../screenshots/after/error-mobile.png) | Red alert with an icon. "No score" is said once. |
+| `error` | ![error before](../screenshots/before/error-mobile.png) | ![error after](../screenshots/after/error-mobile.png) | Red alert with an icon. It says there is no score and that the text is still here. |
 | `result-saved` | ![result-saved before](../screenshots/before/result-saved-mobile.png) | ![result-saved after](../screenshots/after/result-saved-mobile.png) | The score comes first. The save status is green. |
 | `result-not-saved` | ![result-not-saved before](../screenshots/before/result-not-saved-mobile.png) | ![result-not-saved after](../screenshots/after/result-not-saved-mobile.png) | The save status is amber, with the retry button. |
 | `opened-review` | ![opened-review before](../screenshots/before/opened-review-mobile.png) | ![opened-review after](../screenshots/after/opened-review-mobile.png) | Same result layout. The status select has a visible border. |
@@ -119,7 +119,7 @@ Minimum: 4.5:1 for text, 3:1 for icons, control borders and focus. The lowest te
 ## Other checks
 
 - **200% zoom:** checked with Chrome 159's own page zoom in a 1280×900 window, on the nine states and the Saved reviews list. No text or control is cut off or overlapping.
-- **Keyboard:** the focus ring shows on every Tab stop of the form, the opened review and the delete dialog.
+- **Keyboard:** the focus ring shows on every Tab stop of the form, the opened review and the delete dialog. After the review fixes, it also keeps its full color on a busy button ("Reviewing…", "Saving…" and "Deleting…").
 - **Spinner:** it turns normally and stands still when reduced motion is requested.
 
 ## Remaining issues

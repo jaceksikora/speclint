@@ -192,8 +192,8 @@ Make the result easy to scan: score first, then save status, findings and breakd
 
 **Contract**: The box uses the `Alert` component: `success` when saved and `warning` when not saved. Badges use the matching variants, with the exact labels `Saved` and `Not saved`. The retry error stays a single `role="alert"`. The retry behavior doesn't change. The last line becomes:
 
-- Saved: "This result stays here until you edit the story, run a new review, sign out, or reload or close the page. The saved review stays in your account."
-- Not saved: "This result stays here until you edit the story, run a new review, sign out, or reload or close the page."
+- Saved: "This result stays here until you edit the story, run a new review, delete the saved review, sign out or your session ends, or reload or close the page. The saved review stays in your account unless you delete it."
+- Not saved: "This result stays here until you edit the story, run a new review, sign out or your session ends, or reload or close the page."
 
 ### Success Criteria:
 
@@ -210,6 +210,8 @@ Make the result easy to scan: score first, then save status, findings and breakd
 - "Not saved" stands out from "Saved", and retrying a failed save still works
 - Opening Saved reviews and returning keeps the result, as the new wording says
 - The opened review looks right with the new result layout
+
+Note from the implementation review: in greyscale, the High and Low badges look similar. The text label tells them apart, and this is accepted.
 
 **Implementation Note**: Pause here for manual confirmation before proceeding to the next phase.
 
