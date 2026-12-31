@@ -3,8 +3,10 @@ package com.speclint.review;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.Connection;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,7 @@ import com.speclint.review.AnalysisOutcome.Evaluation;
 import com.speclint.review.AnalysisOutcome.Finding;
 import com.speclint.review.ReviewDraft.Versions;
 import com.speclint.review.SavedReview.SavedRuleResult;
+import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +53,9 @@ class ReviewStoreTests {
 
 	@Autowired
 	private ReviewStore store;
+
+	@Autowired
+	private HikariDataSource dataSource;
 
 	/** Not used here. The same replacements as in ReviewTests let both classes share one application. */
 	@MockitoBean
@@ -87,6 +93,29 @@ class ReviewStoreTests {
 			.toList());
 		assertThat(saved.rules()).hasSize(10);
 		assertThat(saved.rules().get(1).findings()).extracting(Finding::explanation).containsExactly("First.", "Second.");
+	}
+
+	/** Otherwise several simultaneous reads could use up the pool and wait for each other. */
+	@Test
+	void readsAReviewWithOneConnection() throws Exception {
+		ReviewDraft draft = draft(scored(new Finding("First.", "Fix 1.")));
+		this.store.save(draft);
+		long timeout = this.dataSource.getConnectionTimeout();
+		List<Connection> taken = new ArrayList<>();
+		try {
+			while (taken.size() < this.dataSource.getMaximumPoolSize() - 1) {
+				taken.add(this.dataSource.getConnection());
+			}
+			this.dataSource.setConnectionTimeout(250);
+
+			assertThat(this.store.find(this.anna, draft.reviewId())).isPresent();
+		}
+		finally {
+			this.dataSource.setConnectionTimeout(timeout);
+			for (Connection connection : taken) {
+				connection.close();
+			}
+		}
 	}
 
 	@Test

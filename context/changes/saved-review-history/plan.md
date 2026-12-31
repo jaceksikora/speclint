@@ -103,11 +103,13 @@ Add the tables, the code that writes and reads reviews, and the check that decid
 
 - Copied text: 8 or more consecutive story words in one field, or 4 or more inside quotation marks. Case, punctuation and extra spaces are ignored.
 - A word is a run of letters or digits. An apostrophe inside it stays part of the word, so "don't" is one word. A hyphen splits it, so "e-mail" is two.
-- Straight and curly quotes count, single and double. An apostrophe inside a word doesn't open a quotation.
+- Straight and curly quotes count, single and double. An apostrophe inside a word doesn't open a quotation. Backticks and «…» count too, and invisible characters are ignored (both added after the implementation review).
 - Personal data: email addresses, and phone numbers with 9 to 15 digits.
 - A phone number may start with `+`. Its digits may be joined only by single spaces, hyphens, dots or brackets. A comma never joins digits, so "5,000" and "100,000,000" don't match.
 - ISO dates and times, such as "2026-12-31 14:30", are excluded before looking for phone numbers.
 - Accepted limit: another number with 9 to 15 digits and no separators counts as a phone number.
+- Accepted limit: a phone number written with separators is missed if only a space, dot or hyphen separates it from other digits and they have more than 15 digits together.
+- Accepted limit: after a word in single quotes, a later plural apostrophe, such as in clerks', can make ordinary text count as quoted, so a harmless result isn't saved.
 
 #### 4. Null characters in AI text
 

@@ -50,8 +50,23 @@ class PrivacyCheckTests {
 		assertThat(check(copy)).isEqualTo(Result.COPIED_TEXT);
 	}
 
+	/** Text pasted from Word or a web page often contains these, and nobody can see them. */
 	@ParameterizedTest
-	@ValueSource(strings = { "\"%s\"", "'%s'", "\u201C%s\u201D", "\u2018%s\u2019", "\u201E%s\u201D" })
+	@ValueSource(strings = { "\u00AD", "\u200B", "\uFEFF" })
+	void ignoresInvisibleCharacters(String invisible) {
+		String copy = "to print monthly invoices for every regional office";
+		String marked = "to print monthly invoi" + invisible + "ces for every regional office";
+
+		assertThat(check(marked, copy)).isEqualTo(Result.COPIED_TEXT);
+		assertThat(check(copy, marked)).isEqualTo(Result.COPIED_TEXT);
+		assertThat(check(marked, "The phrase \"print monthly invoices for\" is unclear.")).isEqualTo(Result.COPIED_TEXT);
+		assertThat(check("Write to jan" + invisible + "@example.com.")).isEqualTo(Result.PERSONAL_DATA);
+		assertThat(check("Call 600" + invisible + "700" + invisible + "800.")).isEqualTo(Result.PERSONAL_DATA);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "\"%s\"", "'%s'", "\u201C%s\u201D", "\u2018%s\u2019", "\u201E%s\u201D", "\u00AB%s\u00BB",
+			"`%s`" })
 	void allowsThreeQuotedWordsAndBlocksFour(String quotation) {
 		assertThat(check("The phrase " + quotation.formatted("print monthly invoices") + " is unclear."))
 			.isEqualTo(Result.CLEAR);

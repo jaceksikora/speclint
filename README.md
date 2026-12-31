@@ -164,7 +164,8 @@ In progress or Completed). The story itself is never saved.
 - **Privacy check:** a result that contains copied story text, an email address or a phone number is shown
   but not saved. The page says why.
 - **Failed save:** the user can try again for 30 minutes without another analysis. The result waits in the
-  server's memory, so a restart or signing out removes it.
+  server's memory, so a restart or signing out removes it. If the user signs out while the
+  analysis is still running, a failed save stays there until the 30 minutes end.
 - **Account changes:** saved review requests name the account that the page displays. If another account is
   signed in, the server refuses them and the page clears the previous user's data.
 

@@ -575,6 +575,7 @@ class ReviewTests {
 	void keepsTheResultWhenTheDatabaseIsUnreachable() throws Exception {
 		String account = accountId("anna");
 		String request = json("anna", STORY);
+		long timeout = this.dataSource.getConnectionTimeout();
 		List<Connection> taken = new ArrayList<>();
 		when(this.analyzer.analyze(anyString())).thenAnswer(call -> {
 			takeAllConnections(taken);
@@ -588,7 +589,7 @@ class ReviewTests {
 				.andExpect(jsonPath("$.code").value("SAVE_FAILED"));
 		}
 		finally {
-			this.dataSource.setConnectionTimeout(5000);
+			this.dataSource.setConnectionTimeout(timeout);
 			for (Connection connection : taken) {
 				connection.close();
 			}

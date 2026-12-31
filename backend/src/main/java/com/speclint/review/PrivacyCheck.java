@@ -74,11 +74,15 @@ final class PrivacyCheck {
 		return Result.CLEAR;
 	}
 
-	/** Gives characters that only look different, such as curly quotes and long dashes, one form. */
+	/**
+	 * Gives characters that only look different, such as curly quotes and long dashes, one form. Removes
+	 * invisible ones, such as soft hyphens, which would split a word.
+	 */
 	private static String normalize(String text) {
 		return Normalizer.normalize(text, Form.NFKC)
+			.replaceAll("\\p{Cf}", "")
 			.replaceAll("[\u2018\u2019\u201A\u201B]", "'")
-			.replaceAll("[\u201C\u201D\u201E\u201F]", "\"")
+			.replaceAll("[\u201C\u201D\u201E\u201F\u00AB\u00BB`]", "\"")
 			.replaceAll("\\p{Pd}", "-");
 	}
 

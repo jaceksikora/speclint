@@ -92,7 +92,11 @@ class ReviewStore {
 		}
 	}
 
-	/** Empty if the review doesn't exist or belongs to someone else, so callers can't tell the two apart. */
+	/**
+	 * Empty if the review doesn't exist or belongs to someone else, so callers can't tell the two apart. The
+	 * transaction lets both queries share one connection.
+	 */
+	@Transactional(readOnly = true)
 	Optional<SavedReview> find(long accountId, UUID reviewId) {
 		return this.jdbc.sql("""
 				SELECT review.id, review.status, review.created_at, version.score, version.model,
