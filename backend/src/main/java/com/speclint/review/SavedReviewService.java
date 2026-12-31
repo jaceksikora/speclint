@@ -1,8 +1,10 @@
 package com.speclint.review;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import com.speclint.account.AccountService;
 import com.speclint.review.ReviewDraft.Versions;
@@ -13,7 +15,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
 
-/** Saves reviews. It has no access to the AI, so retrying a save can never start another analysis. */
+/** Saves reviews and opens them for their owner. It has no access to the AI, so retrying a save can never start another analysis. */
 @Service
 class SavedReviewService {
 
@@ -79,6 +81,30 @@ class SavedReviewService {
 			logFailure(reviewId, ex);
 			throw new ReviewException(Code.SAVE_FAILED);
 		}
+	}
+
+	List<ReviewSummary> list(String googleSubject, String displayedAccount) {
+		return this.store.list(requireDisplayedAccount(googleSubject, displayedAccount));
+	}
+
+	/** Another user's review and a malformed ID get the same answer as a review that doesn't exist. */
+	SavedReview open(String googleSubject, String displayedAccount, String id) {
+		long accountId = requireDisplayedAccount(googleSubject, displayedAccount);
+		return parse(id).flatMap(reviewId -> this.store.find(accountId, reviewId))
+			.orElseThrow(() -> new ReviewException(Code.REVIEW_NOT_FOUND));
+	}
+
+	/** Changes only the user's own note. The score and findings stay as they are. */
+	ReviewStatus changeStatus(String googleSubject, String displayedAccount, String id, String newStatus) {
+		long accountId = requireDisplayedAccount(googleSubject, displayedAccount);
+		ReviewStatus status = Stream.of(ReviewStatus.values())
+			.filter(value -> value.name().equals(newStatus))
+			.findFirst()
+			.orElseThrow(() -> new ReviewException(Code.INVALID_REQUEST));
+		if (parse(id).filter(reviewId -> this.store.updateStatus(accountId, reviewId, status)).isEmpty()) {
+			throw new ReviewException(Code.REVIEW_NOT_FOUND);
+		}
+		return status;
 	}
 
 	/**

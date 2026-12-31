@@ -544,33 +544,33 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Automated
 
-- [x] 2.1 A completed review is saved once for the signed-in user, and the response says SAVED
-- [x] 2.2 A blocked result is returned with its score and reason, writes no review rows, can't be retried and leaves no marker in logs, session or waiting results
-- [x] 2.3 A failed save returns the score with FAILED, and the log contains no finding text
-- [x] 2.4 A retry saves the original result without calling the AI or using the daily limit
-- [x] 2.5 Two parallel retries, and a retry after a successful save, leave exactly one review
-- [x] 2.6 A second user and a page that displays another account can't retry the save
-- [x] 2.7 A waiting result works just before 30 minutes and not at 30 minutes, and the clean-up removes it from memory
-- [x] 2.8 The 21st waiting result removes the oldest, and sign-out removes the user's own
-- [x] 2.9 A failed analysis or a text that is not a requirement saves nothing
-- [x] 2.10 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
-- [x] 2.11 A retry during a database outage, including a failed account lookup, answers 503 SAVE_FAILED and keeps the result
-- [x] 2.12 The clean-up is registered when scheduling is on
-- [x] 2.13 The configured connection limit and the save transaction limit are 5 seconds
+- [x] 2.1 A completed review is saved once for the signed-in user, and the response says SAVED — 3c68e41
+- [x] 2.2 A blocked result is returned with its score and reason, writes no review rows, can't be retried and leaves no marker in logs, session or waiting results — 3c68e41
+- [x] 2.3 A failed save returns the score with FAILED, and the log contains no finding text — 3c68e41
+- [x] 2.4 A retry saves the original result without calling the AI or using the daily limit — 3c68e41
+- [x] 2.5 Two parallel retries, and a retry after a successful save, leave exactly one review — 3c68e41
+- [x] 2.6 A second user and a page that displays another account can't retry the save — 3c68e41
+- [x] 2.7 A waiting result works just before 30 minutes and not at 30 minutes, and the clean-up removes it from memory — 3c68e41
+- [x] 2.8 The 21st waiting result removes the oldest, and sign-out removes the user's own — 3c68e41
+- [x] 2.9 A failed analysis or a text that is not a requirement saves nothing — 3c68e41
+- [x] 2.10 All backend checks pass: `.\mvnw.cmd verify` in `backend/` — 3c68e41
+- [x] 2.11 A retry during a database outage, including a failed account lookup, answers 503 SAVE_FAILED and keeps the result — 3c68e41
+- [x] 2.12 The clean-up is registered when scheduling is on — 3c68e41
+- [x] 2.13 The configured connection limit and the save transaction limit are 5 seconds — 3c68e41
 
 ### Phase 3: Saved Reviews API
 
 #### Automated
 
-- [ ] 3.1 The list shows only the user's own reviews, newest first, and is empty for a new user
-- [ ] 3.2 An opened review matches the original result
-- [ ] 3.3 Each valid status can be set, and the score, rule results, findings and versions stay identical
-- [ ] 3.4 An unknown or missing status is refused, and the stored status doesn't change
-- [ ] 3.5 A second user gets the same 404 as for an unknown review when opening or changing it, and nothing changes
-- [ ] 3.6 Every saved review operation is refused when the account header is missing or belongs to another user
-- [ ] 3.7 Every saved review operation needs sign-in, and every change needs a CSRF token
-- [ ] 3.8 A review saved before sign-out is still there after signing in again
-- [ ] 3.9 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
+- [x] 3.1 The list shows only the user's own reviews, newest first, and is empty for a new user
+- [x] 3.2 An opened review matches the original result
+- [x] 3.3 Each valid status can be set, and the score, rule results, findings and versions stay identical
+- [x] 3.4 An unknown or missing status is refused, and the stored status doesn't change
+- [x] 3.5 A second user gets the same 404 as for an unknown review when opening or changing it, and nothing changes
+- [x] 3.6 Every saved review operation is refused when the account header is missing or belongs to another user
+- [x] 3.7 Every saved review operation needs sign-in, and every change needs a CSRF token
+- [x] 3.8 A review saved before sign-out is still there after signing in again
+- [x] 3.9 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
 
 ### Phase 4: Review Screen and Session Cleanup
 

@@ -778,7 +778,7 @@ class ReviewTests {
 			.update();
 	}
 
-	private static RequestPostProcessor user(String subject) {
+	static RequestPostProcessor user(String subject) {
 		return oidcLogin().idToken(token -> token.subject(subject));
 	}
 
@@ -789,7 +789,7 @@ class ReviewTests {
 	}
 
 	/** Fails SPEC-001 to SPEC-004, with two findings under SPEC-002. SPEC-008 doesn't apply. */
-	private static Analysis analysis() {
+	static Analysis analysis() {
 		return analysis(new Finding("A problem.", "A fix."));
 	}
 

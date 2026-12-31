@@ -24,7 +24,8 @@ class ReviewException extends RuntimeException {
 		ANALYSIS_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "The analysis took longer than 60 seconds and was stopped."),
 		SAVE_FAILED(HttpStatus.SERVICE_UNAVAILABLE, "The review could not be saved. Try again."),
 		SAVE_NOT_AVAILABLE(HttpStatus.NOT_FOUND,
-				"This result can no longer be saved. Run a new review to save one.");
+				"This result can no longer be saved. Run a new review to save one."),
+		REVIEW_NOT_FOUND(HttpStatus.NOT_FOUND, "This review was not found.");
 
 		private final HttpStatus status;
 

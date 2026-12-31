@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Saves reviews and reads them back for their owner. Every read filters by account. */
+/** Saves reviews, and reads and updates them for their owner. Every read and update filters by account. */
 @Component
 class ReviewStore {
 
@@ -110,6 +110,31 @@ class ReviewStore {
 					new ReviewDraft.Versions(row.getString("model"), row.getString("prompt_version"),
 							row.getString("rule_set_version"), row.getString("scoring_version"))))
 			.optional();
+	}
+
+	/** Newest first. Reviews from the same moment are ordered by ID, so the order never changes. */
+	List<ReviewSummary> list(long accountId) {
+		return this.jdbc.sql("""
+				SELECT review.id, review.created_at, version.score, review.status
+				FROM review
+				JOIN review_version version ON version.review_id = review.id AND version.version_number = 1
+				WHERE review.user_id = :user
+				ORDER BY review.created_at DESC, review.id DESC
+				""")
+			.param("user", accountId)
+			.query((row, number) -> new ReviewSummary(row.getObject("id", UUID.class),
+					row.getObject("created_at", OffsetDateTime.class).toInstant(), row.getInt("score"),
+					ReviewStatus.valueOf(row.getString("status"))))
+			.list();
+	}
+
+	/** Returns false if the review doesn't exist or belongs to someone else. */
+	boolean updateStatus(long accountId, UUID reviewId, ReviewStatus status) {
+		return this.jdbc.sql("UPDATE review SET status = :status WHERE id = :review AND user_id = :user")
+			.param("status", status.name())
+			.param("review", reviewId)
+			.param("user", accountId)
+			.update() == 1;
 	}
 
 	/** In rule ID order, each with its findings in their original order. */
