@@ -2,6 +2,8 @@ import { NavLink, Outlet } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Brand } from '@/components/ui/logo'
+import { PageContainer } from '@/components/ui/page-container'
 import { useCurrentUser, useSessionContext, useSignOut } from '@/features/auth/session'
 import { cn } from '@/lib/utils'
 
@@ -12,28 +14,46 @@ export function SignedInLayout() {
   const signOut = useSignOut()
 
   return (
-    <div className="mx-auto flex min-h-svh max-w-3xl flex-col gap-6 p-4 sm:gap-8 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">SpecLint</h1>
-          <p className="text-sm text-muted-foreground">Signed in as {user?.email}</p>
-        </div>
-        <Button variant="outline" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
-          {signOut.isPending ? 'Signing out…' : 'Sign out'}
-        </Button>
-        {signOut.isError && (
+    <div className="flex min-h-svh flex-col">
+      <header className="border-b bg-card/85">
+        {/* On narrow screens the links move to a second row. */}
+        <PageContainer className="flex flex-wrap items-center gap-x-4 md:gap-x-12">
+          <h1 className="py-3">
+            <Brand className="lg:text-3xl" />
+          </h1>
+          <nav aria-label="Main" className="order-last flex w-full gap-8 md:order-none md:w-auto lg:gap-12 lg:text-lg">
+            <PageLink to="/">New review</PageLink>
+            <PageLink to="/reviews">Saved reviews</PageLink>
+          </nav>
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-4">
+            {/* The visible address can be cut off, so screen readers get the full one. */}
+            <span className="sr-only">Signed in as {user?.email}</span>
+            <span aria-hidden="true" className="truncate text-sm sm:text-base lg:text-lg">
+              {user?.email}
+            </span>
+            <Button
+              variant="ghost"
+              className="-mr-3.5 sm:text-base lg:text-lg"
+              disabled={signOut.isPending}
+              onClick={() => signOut.mutate()}
+            >
+              {signOut.isPending ? 'Signing out…' : 'Sign out'}
+            </Button>
+          </div>
+        </PageContainer>
+      </header>
+      {signOut.isError && (
+        <PageContainer className="pt-4 sm:pt-6">
           <Alert variant="destructive" role="alert">
             We couldn't sign you out. Please try again.
           </Alert>
-        )}
-        <nav aria-label="Main" className="flex w-full gap-6 text-sm">
-          <PageLink to="/">New review</PageLink>
-          <PageLink to="/reviews">Saved reviews</PageLink>
-        </nav>
-      </header>
-      <main>
-        <Outlet context={session} />
-      </main>
+        </PageContainer>
+      )}
+      <PageContainer className="py-6 lg:py-10">
+        <main>
+          <Outlet context={session} />
+        </main>
+      </PageContainer>
     </div>
   )
 }
@@ -44,7 +64,10 @@ function PageLink({ to, children }: { to: string; children: string }) {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        cn('underline-offset-4 hover:underline', isActive && 'font-semibold text-primary underline')
+        cn(
+          'border-y-3 border-transparent pt-2 pb-2 hover:border-b-input md:py-5',
+          isActive && 'border-b-highlight font-semibold hover:border-b-highlight',
+        )
       }
     >
       {children}

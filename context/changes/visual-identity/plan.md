@@ -502,25 +502,25 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [x] 1.1 Existing frontend tests pass without edits: `npm test`
-- [x] 1.2 Lint passes: `npm run lint`
-- [x] 1.3 Build passes: `npm run build`
-- [x] 1.4 The built files load no font, image or style from another site
-- [x] 1.5 The screenshot script runs all states without unexpected requests or console errors
+- [x] 1.1 Existing frontend tests pass without edits: `npm test` — 345759e
+- [x] 1.2 Lint passes: `npm run lint` — 345759e
+- [x] 1.3 Build passes: `npm run build` — 345759e
+- [x] 1.4 The built files load no font, image or style from another site — 345759e
+- [x] 1.5 The screenshot script runs all states without unexpected requests or console errors — 345759e
 
 #### Manual
 
-- [x] 1.6 The background at 1536 × 1024 resembles the mockups and the upper left stays dark
-- [x] 1.7 The logo matches the mockups and the favicon is recognizable in a browser tab
+- [x] 1.6 The background at 1536 × 1024 resembles the mockups and the upper left stays dark — 345759e
+- [x] 1.7 The logo matches the mockups and the favicon is recognizable in a browser tab — 345759e
 
 ### Phase 2: Header and sign-in
 
 #### Automated
 
-- [ ] 2.1 Existing frontend tests pass without edits: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Build passes: `npm run build`
-- [ ] 2.4 `sign-in`, `sign-in-error` and `not-found` screenshots pass at all their sizes
+- [x] 2.1 Existing frontend tests pass without edits: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Build passes: `npm run build`
+- [x] 2.4 `sign-in`, `sign-in-error` and `not-found` screenshots pass at all their sizes
 
 #### Manual
 

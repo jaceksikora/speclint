@@ -3,6 +3,8 @@ import { Navigate, Outlet } from 'react-router'
 
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Brand } from '@/components/ui/logo'
+import { PageContainer } from '@/components/ui/page-container'
 import { type SessionContext, type SessionNotice, useCurrentUser } from '@/features/auth/session'
 
 interface SessionRouteProps {
@@ -28,6 +30,7 @@ export function SessionRoute({ allow, session }: SessionRouteProps) {
     return withNotice(
       notice,
       <main className="mx-auto flex min-h-svh max-w-2xl flex-col items-start justify-center gap-4 p-4 sm:p-6">
+        <Brand />
         {isError ? (
           <>
             <Alert variant="destructive" role="alert">
@@ -36,7 +39,7 @@ export function SessionRoute({ allow, session }: SessionRouteProps) {
             <Button onClick={() => void refetch()}>Try again</Button>
           </>
         ) : (
-          <p role="status" className="text-muted-foreground">
+          <p role="status">
             Loading…
           </p>
         )}
@@ -58,9 +61,9 @@ function withNotice(notice: SessionNotice | null, content: ReactNode) {
   return (
     <>
       {notice && notice !== 'session-ended' && (
-        <div role="alert" className="mx-auto max-w-3xl px-4 pt-4 sm:px-6 sm:pt-6">
+        <PageContainer role="alert" className="pt-4 pb-4 sm:pt-6">
           <Alert variant="warning">{NOTICES[notice]}</Alert>
-        </div>
+        </PageContainer>
       )}
       {content}
     </>

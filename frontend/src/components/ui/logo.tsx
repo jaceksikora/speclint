@@ -24,4 +24,21 @@ function Logo({ className, ...props }: React.ComponentProps<"svg">) {
   )
 }
 
-export { Logo }
+/** The logo with the product name. The text size of `className` also sizes the logo. */
+function Brand({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="brand"
+      className={cn(
+        "inline-flex items-center gap-[0.6em] text-2xl font-semibold tracking-tight",
+        className
+      )}
+      {...props}
+    >
+      <Logo className="h-[1.25em]" />
+      SpecLint
+    </span>
+  )
+}
+
+export { Brand, Logo }

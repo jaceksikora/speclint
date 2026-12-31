@@ -14,6 +14,9 @@
     --font-sans: 'Geist Variable', sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
     --font-google: 'Google Sans', 'Geist Variable', sans-serif;
+    --container-page: 92.25rem;
+    --text-hero: clamp(2.25rem, 4.9vw, 5rem);
+    --text-hero--line-height: 1.05;
     --text-page-title: clamp(2rem, 1rem + 4.2vw, 5rem);
     --text-page-title--line-height: 1.1;
     --color-sidebar-ring: var(--sidebar-ring);
@@ -99,7 +102,7 @@
     --input: #8577b5;
     --ring: #d3bdff;
     --notice: #2c2363;
-    --highlight: #c4a5ff;
+    --highlight: #b68cff;
     --destructive-subtle: #35161f;
     --severity-high: #fa827a;
     --severity-medium: #fabb63;
