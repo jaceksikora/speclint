@@ -14,6 +14,7 @@ import com.speclint.review.SavedReview.SavedRuleResult;
 import com.speclint.review.ScoredReview.RuleResult;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Saves reviews, and reads, updates and deletes them for their owner. Each of these filters by account. */
@@ -94,9 +95,9 @@ class ReviewStore {
 
 	/**
 	 * Empty if the review doesn't exist or belongs to someone else, so callers can't tell the two apart. The
-	 * transaction lets both queries share one connection.
+	 * transaction lets both queries share one connection and see the same moment, even during a deletion.
 	 */
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	Optional<SavedReview> find(long accountId, UUID reviewId) {
 		return this.jdbc.sql("""
 				SELECT review.id, review.status, review.created_at, version.score, version.model,

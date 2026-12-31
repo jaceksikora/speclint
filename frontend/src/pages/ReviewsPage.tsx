@@ -50,12 +50,13 @@ function ReviewList({ accountId }: { accountId: number }) {
         ref={heading}
         id="reviews-heading"
         tabIndex={-1}
+        aria-describedby={reviewDeleted ? 'review-deleted' : undefined}
         className="text-xl font-semibold tracking-tight outline-none"
       >
         Saved reviews
       </h2>
       {reviewDeleted && (
-        <p role="status" className="text-sm">
+        <p id="review-deleted" role="status" className="text-sm">
           The review was deleted.
         </p>
       )}

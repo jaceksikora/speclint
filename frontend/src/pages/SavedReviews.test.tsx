@@ -449,7 +449,12 @@ test('deletes a review once and returns to the list without it', async () => {
   fireEvent.click(confirm)
 
   expect(await screen.findByText('The review was deleted.')).toBeDefined()
-  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Saved reviews' }))
+  const heading = screen.getByRole('heading', { name: 'Saved reviews' })
+  expect(document.activeElement).toBe(heading)
+  // Screen readers read the message together with the focused heading.
+  expect(document.getElementById(heading.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+    'The review was deleted.',
+  )
   expect(screen.queryByText('Review AAAAAAAA')).toBeNull()
   expect(screen.getByRole('link', { name: 'Review CCCCCCCC' })).toBeDefined()
   await waitFor(() => expect(queryClient.isFetching()).toBe(0))
@@ -574,6 +579,45 @@ test('a late answer removes the review but does not move a user who has left', a
   click('link', 'Saved reviews')
   expect(await screen.findByText(/no saved reviews yet/)).toBeDefined()
   expect(screen.queryByText('The review was deleted.')).toBeNull()
+})
+
+test('a review reopened while its deletion runs disappears when the deletion succeeds', async () => {
+  const queryClient = await openPage('/reviews')
+  await askToDelete()
+  const answer = holdAnswer()
+  click('button', 'Delete permanently')
+  await screen.findByRole('button', { name: 'Deleting…' })
+  goBack()
+  fireEvent.click(await screen.findByRole('link', { name: 'Review AAAAAAAA' }))
+  await screen.findByRole('button', { name: 'Delete review' })
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+  reviews[1] = []
+  answer(empty(204))
+
+  expect(await screen.findByRole('heading', { name: 'Review not found' })).toBeDefined()
+  expect(screen.queryByRole('region', { name: 'Review result' })).toBeNull()
+  click('link', 'Back to saved reviews')
+  expect(await screen.findByText(/no saved reviews yet/)).toBeDefined()
+  expect(cachedReviews(queryClient)).toEqual([])
+})
+
+test('cancelling after a lost answer shows that the review is gone', async () => {
+  const queryClient = await openPage('/reviews')
+  await askToDelete()
+  nextAnswer = async () => {
+    reviews[1] = []
+    throw new TypeError('Failed to fetch')
+  }
+  click('button', 'Delete permanently')
+  await screen.findByRole('alert')
+
+  click('button', 'Cancel')
+
+  expect(await screen.findByRole('heading', { name: 'Review not found' })).toBeDefined()
+  click('link', 'Back to saved reviews')
+  expect(await screen.findByText(/no saved reviews yet/)).toBeDefined()
+  expect(cachedReviews(queryClient)).toEqual([])
 })
 
 test('shows the deletion message only once', async () => {

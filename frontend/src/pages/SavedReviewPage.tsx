@@ -7,7 +7,7 @@ import { DeleteReview } from '@/features/review/DeleteReview'
 import { LoadError } from '@/features/review/LoadError'
 import { ReviewResult } from '@/features/review/ReviewResult'
 import { ReviewStatusSelect } from '@/features/review/ReviewStatusSelect'
-import { formatDate, forgetReview, useSavedReview } from '@/features/review/savedReviews'
+import { formatDate, forgetReview, useDeletedReviews, useSavedReview } from '@/features/review/savedReviews'
 import { ApiError } from '@/lib/api'
 
 export function SavedReviewPage() {
@@ -24,6 +24,14 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
   const deleted = useRef(false)
   // A failed background reload must not remove the dialog, or the user couldn't retry the deletion.
   const error = deleteOpen ? null : loadError
+  const wasDeleted = useDeletedReviews(accountId).includes(id)
+  const notFound = wasDeleted || (loadError instanceof ApiError && loadError.status === 404)
+
+  useEffect(() => {
+    if (notFound) {
+      deleted.current = true
+    }
+  }, [notFound])
 
   useEffect(
     () => () => {
@@ -40,7 +48,8 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
     void navigate('/reviews', { replace: true, state: { deletedFor: accountId } })
   }
 
-  if (error instanceof ApiError && error.status === 404) {
+  // This page's own deletion keeps the dialog open until the list appears.
+  if (notFound && !deleteOpen) {
     return (
       <div className="flex flex-col items-start gap-4">
         <h2 className="text-xl font-semibold tracking-tight">Review not found</h2>

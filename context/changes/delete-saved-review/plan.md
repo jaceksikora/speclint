@@ -45,7 +45,7 @@ A second deletion gets the same 404 as an unknown review and changes nothing. Th
 ## Critical Implementation Details
 
 - **State sequencing:** removing a query while its page still uses it makes TanStack Query fetch it again, which shows a loading state or "Review not found" before the list. Remove the opened review's data only once its page is gone. If the user left before the answer arrived, remove it at once.
-- **Late answers:** cancel running requests for the user's reviews before updating the list, or an older answer can bring the deleted row back. Then invalidate only the list, not the opened review, so an open list whose request was cancelled loads again.
+- **Late answers:** cancel running requests for the user's reviews before updating the list, or an older answer can bring the deleted row back. Then invalidate only the list, not the opened review, so an open list whose request was cancelled loads again. Implementation note (2026-12-31): only the list request is cancelled. Cancelling another review's first load would leave that page loading.
 - **Lifecycle:** callbacks passed to `mutate` run only while the page is still mounted; callbacks on the hook always run. Cache updates belong on the hook, and navigation belongs in `mutate`. Then a late answer can't move a user who has gone elsewhere.
 
 ## Phase 1: Backend deletion

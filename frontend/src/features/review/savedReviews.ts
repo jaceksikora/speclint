@@ -113,6 +113,8 @@ export function useDeleteReview(accountId: number) {
       queryClient.removeQueries({ queryKey: reviewKey(accountId, id), type: 'inactive' })
       refreshReviewList(queryClient, accountId)
     },
+    // The review may be gone even if the answer was lost.
+    onError: () => void queryClient.invalidateQueries({ queryKey: reviewsKey(accountId) }),
   })
 }
 
