@@ -190,7 +190,11 @@ const STATES = {
   filled: {
     api: USER,
     sizes: [1536],
-    prepare: (page) => page.getByLabel('User story').fill(STORY),
+    prepare: async (page) => {
+      await page.getByLabel('User story').fill(STORY)
+      // The mockup shows the text box without the focus ring.
+      await page.getByLabel('User story').blur()
+    },
   },
   'too-long': {
     api: USER,
@@ -224,6 +228,7 @@ const STATES = {
   },
   'result-saved': {
     api: analysis(json({ ...RESULT, save: { state: 'SAVED', reviewId: REVIEW_ID } })),
+    sizes: [1536],
     prepare: showResult,
     hasTable: true,
   },

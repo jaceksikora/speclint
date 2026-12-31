@@ -1,3 +1,4 @@
+import { Shield, Sparkles } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { Alert } from '@/components/ui/alert'
@@ -69,25 +70,31 @@ export function ReviewForm({ accountId }: { accountId: number }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <form onSubmit={submit} className="flex flex-col gap-6">
+      <form onSubmit={submit} className="flex flex-col gap-6 roomy:gap-10">
         <div className="flex flex-col gap-1">
           <PageHeading>New review</PageHeading>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base lg:text-2xl roomy:text-3xl">
             Paste an English user story to check it against 10 quality rules.
           </p>
         </div>
 
-        <Alert id="privacy-notice">
-          <p className="font-medium">Before you submit</p>
-          <p className="mt-1 text-muted-foreground">
-            Your story is sent to an external AI provider. Submit only synthetic, public or approved
-            anonymised stories.
-          </p>
-        </Alert>
+        <Card className="flex flex-col gap-5 sm:p-6 lg:gap-6 lg:p-8">
+          <Alert
+            id="privacy-notice"
+            icon={Shield}
+            className="border-highlight/30 bg-notice lg:items-center lg:gap-6 lg:px-7 lg:text-xl roomy:text-2xl [&>svg]:size-6 [&>svg]:text-highlight lg:[&>svg]:size-10"
+          >
+            <p className="font-semibold">Before you submit</p>
+            <p className="mt-1 lg:mt-0">
+              Your story is sent to an external AI provider. Submit only synthetic, public or
+              approved anonymised stories.
+            </p>
+          </Alert>
 
-        <Card className="flex flex-col items-start gap-4 sm:p-6">
-          <div className="flex w-full flex-col gap-2">
-            <Label htmlFor="story">User story</Label>
+          <div className="flex flex-col gap-3">
+            <Label htmlFor="story" className="text-lg font-semibold lg:text-2xl roomy:text-3xl">
+              User story
+            </Label>
             <Textarea
               id="story"
               value={story}
@@ -96,36 +103,45 @@ export function ReviewForm({ accountId }: { accountId: number }) {
               autoComplete="off"
               aria-invalid={tooLong}
               aria-describedby="privacy-notice story-length"
-              className="max-h-96 min-h-40"
+              className="max-h-96 min-h-[max(10rem,25svh)] lg:px-6 lg:py-4 lg:text-xl roomy:text-2xl"
             />
-            <p
-              id="story-length"
-              className={cn('text-sm', tooLong ? 'text-destructive' : 'text-muted-foreground')}
-            >
-              {formatCount(story.length)} / {formatCount(MAX_STORY_LENGTH)} characters
-            </p>
             {tooLong && (
-              <p role="alert" className="text-sm font-medium text-destructive">
+              <p role="alert" className="font-medium text-destructive">
                 The story is too long. Shorten it to {formatCount(MAX_STORY_LENGTH)} characters.
               </p>
             )}
           </div>
 
           {review.isError && (
-            <Alert variant="destructive" role="alert">
+            <Alert variant="destructive" role="alert" className="lg:text-base">
               <p className="font-medium">{describeError(review.error)}</p>
               <p className="mt-1 text-foreground">There is no score. Your text is still here.</p>
             </Alert>
           )}
 
-          {/* While a review runs, aria-disabled keeps the keyboard focus here, ready for a retry. */}
-          <Button type="submit" size="lg" disabled={!validStory} aria-disabled={review.isPending}>
-            {submitLabel(review.isPending, review.isError)}
-          </Button>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <p
+              id="story-length"
+              className={cn('font-mono text-sm lg:text-lg roomy:text-xl', tooLong && 'text-destructive')}
+            >
+              {formatCount(story.length)} / {formatCount(MAX_STORY_LENGTH)} characters
+            </p>
+            {/* While a review runs, aria-disabled keeps the keyboard focus here, ready for a retry. */}
+            <Button
+              type="submit"
+              size="lg"
+              className="lg:h-14 lg:px-7 lg:text-xl roomy:h-16 roomy:text-2xl roomy:font-semibold"
+              disabled={!validStory}
+              aria-disabled={review.isPending}
+            >
+              <Sparkles aria-hidden="true" className="size-5 lg:size-7" />
+              {submitLabel(review.isPending, review.isError)}
+            </Button>
+          </div>
 
           {/* Always present, because screen readers announce only changes inside it. */}
           <p role="status" className={statusStyle(review.status)}>
-            {review.isPending && <Spinner className="text-primary" />}
+            {review.isPending && <Spinner className="text-highlight" />}
             {review.isPending && 'Reviewing your story. This can take up to a minute.'}
             {review.isSuccess && `Review complete. Score: ${review.data.score} out of 100.`}
           </p>

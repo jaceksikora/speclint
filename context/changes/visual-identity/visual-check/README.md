@@ -1,6 +1,6 @@
 # Visual check
 
-`capture.mjs` opens 19 states of the app in Chrome, checks their layout and takes 52 screenshots. The API is faked in the browser and all data is synthetic, so no backend, Google account or AI call is needed. It is review evidence, not part of the test suite or CI.
+`capture.mjs` opens 19 states of the app in Chrome, checks their layout and takes 53 screenshots. The API is faked in the browser and all data is synthetic, so no backend, Google account or AI call is needed. It is review evidence, not part of the test suite or CI.
 
 ## Run it
 

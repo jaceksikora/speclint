@@ -37,7 +37,7 @@ export function SaveStatus({ save, accountId }: { save: SaveOutcome; accountId: 
   }
 
   return (
-    <Alert variant={saved ? 'success' : 'warning'}>
+    <Alert variant={saved ? 'success' : 'warning'} className="sm:p-5 lg:text-base">
       <div className="flex flex-col items-start gap-3">
         <div role="status" className="flex flex-col items-start gap-2">
           <Badge variant={saved ? 'success' : 'warning'}>{saved ? 'Saved' : 'Not saved'}</Badge>

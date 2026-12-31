@@ -9,6 +9,9 @@
    imported files would follow the computer's own setting. */
 @custom-variant dark (&:is(.dark *));
 
+/* Larger sizes only where the form and its button still fit without scrolling. */
+@custom-variant roomy (@media (width >= 96rem) and (height >= 60rem));
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
@@ -42,6 +45,7 @@
     --color-destructive: var(--destructive);
     --color-notice: var(--notice);
     --color-highlight: var(--highlight);
+    --color-score: var(--score);
     --color-destructive-subtle: var(--destructive-subtle);
     --color-severity-high: var(--severity-high);
     --color-severity-medium: var(--severity-medium);
@@ -99,10 +103,11 @@
     --success: #8df9b7;
     --success-subtle: #14302a;
     --border: #4b3a7c;
-    --input: #8577b5;
+    --input: #a48bdc;
     --ring: #d3bdff;
     --notice: #2c2363;
     --highlight: #b68cff;
+    --score: #9e5ff5;
     --destructive-subtle: #35161f;
     --severity-high: #fa827a;
     --severity-medium: #fabb63;
@@ -139,19 +144,19 @@
   body {
     @apply bg-background text-foreground;
     /* On narrow screens the dark heading area reaches further, because text fills the whole width. */
-    --dark-reach: 120%;
+    --dark-reach: 155%;
     @media (width >= 48rem) {
-      --dark-reach: 62%;
+      --dark-reach: 50%;
     }
     /* From top to bottom: fade to solid ink, dark heading area, lavender light, violet, ultramarine. */
     background-image:
-      linear-gradient(to bottom, transparent 35%, var(--background) 100%),
-      linear-gradient(to right, #0e062b 3%, #0e062bd9 20%, transparent var(--dark-reach)),
-      radial-gradient(ellipse 58% 42% at 100% 0, #ecdcfb, #b98ff8d9 35%, #8f5cfa66 65%, transparent),
-      radial-gradient(ellipse 75% 58% at 88% 0, #7a48fb, #5a27f5 50%, transparent),
+      linear-gradient(to bottom, transparent 42%, var(--background) 100%),
+      linear-gradient(to right, #0e062b 2%, #0e062bcc 17%, transparent var(--dark-reach)),
+      radial-gradient(ellipse 66% 48% at 100% 2%, #efe0fc 8%, #bd95f9e6 38%, #8f5cfa80 66%, transparent),
+      radial-gradient(ellipse 85% 62% at 86% 0, #7a48fb, #5a27f5 50%, transparent),
       radial-gradient(ellipse 90% 100% at 85% 12%, #3a08ee, #2400c4 45%, transparent);
     background-repeat: no-repeat;
-    background-size: 100% 52rem;
+    background-size: 100% 56rem;
     }
   html {
     @apply font-sans;

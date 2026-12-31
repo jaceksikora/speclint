@@ -517,10 +517,10 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [x] 2.1 Existing frontend tests pass without edits: `npm test`
-- [x] 2.2 Lint passes: `npm run lint`
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 `sign-in`, `sign-in-error` and `not-found` screenshots pass at all their sizes
+- [x] 2.1 Existing frontend tests pass without edits: `npm test` — d79c358
+- [x] 2.2 Lint passes: `npm run lint` — d79c358
+- [x] 2.3 Build passes: `npm run build` — d79c358
+- [x] 2.4 `sign-in`, `sign-in-error` and `not-found` screenshots pass at all their sizes — d79c358
 
 #### Manual
 
@@ -533,11 +533,11 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [ ] 3.1 Existing frontend tests pass without edits, and the new tests pass: `npm test`
-- [ ] 3.2 Lint passes: `npm run lint`
-- [ ] 3.3 Build passes: `npm run build`
-- [ ] 3.4 Screenshots of all New review states pass, and the empty form fits at 1280 × 800
-- [ ] 3.5 The breakdown table fits at 390, 375 and 360 px
+- [x] 3.1 Existing frontend tests pass without edits, and the new tests pass: `npm test`
+- [x] 3.2 Lint passes: `npm run lint`
+- [x] 3.3 Build passes: `npm run build`
+- [x] 3.4 Screenshots of all New review states pass, and the empty form fits at 1280 × 800
+- [x] 3.5 The breakdown table fits at 390, 375 and 360 px
 
 #### Manual
 

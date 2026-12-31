@@ -13,8 +13,8 @@ export function SignInPage() {
 
   return (
     <main className="flex min-h-svh items-center py-8">
-      <PageContainer className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-        <div className="flex flex-col gap-4 lg:gap-8">
+      <PageContainer className="grid items-center gap-8 lg:grid-cols-[1.08fr_1fr] lg:gap-14 roomy:pl-20">
+        <div className="flex flex-col gap-4 lg:gap-8 roomy:gap-12">
           <Brand className="lg:text-5xl xl:text-6xl" />
           <h1 className="text-hero font-semibold tracking-tight">
             Catch requirement gaps before <span className="text-highlight">refinement.</span>
