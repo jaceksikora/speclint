@@ -1,12 +1,66 @@
 # SpecLint
 
-SpecLint reviews user stories against a fixed set of quality rules and gives each story a
-deterministic score. Requirements are in [`context/foundation/prd.md`](context/foundation/prd.md),
-and technology decisions are in [`context/foundation/tech-stack.md`](context/foundation/tech-stack.md).
+SpecLint helps Business Analysts improve a user story before refinement. Claude checks the story against 10
+fixed quality rules, and SpecLint calculates the score itself with fixed, versioned penalties.
 
-**Status:** signed-in users can paste a user story and get a score with findings from Claude. Reviews are
-saved without the story, and users can reopen them, set their status and delete them. The rule definitions
-are still a draft.
+**Live app:** <https://speclint-production.up.railway.app> (sign in with a Google account)
+
+| Document | Contents |
+|---|---|
+| [PRD](context/foundation/prd.md) | Requirements, quality rules and scoring model |
+| [Roadmap](context/foundation/roadmap.md) | What is done, what is planned and open questions |
+| [Test plan](context/foundation/test-plan.md) | Risks, test rollout and how to add tests |
+| [Tech stack](context/foundation/tech-stack.md) | Technology decisions |
+| [Infrastructure](context/foundation/infrastructure.md) | Hosting decision and its risks |
+| [AGENTS.md](AGENTS.md) | Engineering rules for AI agents and people |
+
+## Scope
+
+### Implemented
+
+- **Account:** sign in with Google and sign out. Every user sees only their own reviews.
+- **Review:** read the privacy notice, paste a story of up to 5,000 characters, and get a score, a breakdown
+  by rule, and findings with their severity, explanation and recommendation.
+- **Saved reviews:** each review is saved without the story. Users can list and reopen their reviews, set a
+  status and delete them.
+- **Safeguards:** daily usage limits, a 60-second timeout, a privacy check before saving, and checks that
+  reject incomplete AI answers.
+
+### Planned, not built yet
+
+| Feature | PRD | Roadmap |
+|---|---|---|
+| Submit a revised story in the same review and compare the versions | FR-009, FR-010 | S-04 |
+| Dismiss a finding and reopen it | FR-008 | S-06 |
+| Questions to clarify with the Product Owner | FR-006 | S-08 |
+| Measured accuracy and repeatability of the AI's findings | Success criteria | S-05, waiting for confirmed rule definitions |
+
+### Known limitations
+
+- The rule definitions are still a draft, and the AI's accuracy hasn't been measured. A score of 100 means
+  only that no violations were found.
+- There are no automated browser tests of a complete user journey yet.
+- Some manual checks have no recorded result, such as switching between two real Google accounts. Reliable
+  operation with 512 MB of memory isn't proven either. Both are in the roadmap's
+  [open questions](context/foundation/roadmap.md#open-roadmap-questions).
+- The production database has no automatic backups.
+
+## How CRUD works
+
+The main resource is a **review**: the score, the result of each rule and the findings.
+
+| Operation | What the user does | API |
+|---|---|---|
+| Create | Submits a story. The completed review is saved automatically if it passes the privacy check. | `POST /api/analyses` |
+| Read | Opens the list of saved reviews, or one review | `GET /api/reviews`, `GET /api/reviews/{id}` |
+| Update | Sets the status to New, In progress or Completed | `PATCH /api/reviews/{id}` |
+| Delete | Confirms the permanent deletion of a review and all its findings | `DELETE /api/reviews/{id}` |
+
+Only the status can be edited. The score and findings record what the analysis found, so they never change.
+If saving fails, `POST /api/reviews/{id}/save` tries again without another analysis.
+
+Every operation requires sign-in and works only on the user's own reviews. Another user's review gets the
+same "not found" answer as one that doesn't exist.
 
 ## Structure
 
@@ -14,7 +68,8 @@ are still a draft.
 |---|---|
 | `backend/` | Spring Boot application (Java 25, Maven) |
 | `frontend/` | React application (TypeScript, Vite) |
-| `context/` | Product and planning documents |
+| `context/foundation/` | Product, planning and test documents |
+| `context/archive/` | Plans, research and reviews of completed changes |
 
 In production, Spring Boot serves the compiled React application, so there is one deployment.
 
@@ -83,6 +138,43 @@ repository root instead:
 docker build -t speclint-lint --target frontend .
 docker run --rm speclint-lint npm run lint
 ```
+
+### Testing strategy
+
+Tests follow the risks in the [test plan](context/foundation/test-plan.md), not a coverage target. Each risk
+is tested at the cheapest level that gives a reliable answer.
+
+| Risk | Main tests |
+|---|---|
+| The screen shows a result for different text or another account (#7) | `ReviewForm.test.tsx`, which checks what the user sees |
+| A user reaches another user's review (#4) | `SavedReviewTests`, with two users and a real PostgreSQL |
+| Story text or personal data is stored (#3) | `PrivacyCheckTests` and `ReviewTests` |
+| A failed save, deletion or migration damages saved data (#6) | `ReviewStoreTests` and `DatabaseMigrationTests` |
+
+Google and Claude are simulated, so tests are free and repeatable. CI runs all tests, the lint, the type
+check and the image build on every pull request and every push to `main`.
+
+Three things aren't covered yet: complete journeys in a real browser (#5), and the accuracy (#1) and
+repeatability (#2) of the AI's findings. The test plan shows what remains for each risk.
+
+## AI-assisted development
+
+SpecLint is developed with Claude Code and the 10xDevs workflow. The developer makes the product decisions,
+accepts risks and approves deployments.
+
+1. **Foundation:** the PRD, technology choice, hosting research, roadmap and test plan come first. They are in
+   `context/foundation/`.
+2. **Each change:** plan, implement in phases with tests, review the result against the plan, then archive.
+   Larger changes also start with research.
+3. **Rules:** [`AGENTS.md`](AGENTS.md) sets the boundaries for architecture, privacy, access and testing.
+
+The evidence is in the repository:
+
+- [`context/archive/`](context/archive/) keeps the plans, research, reviews and verification results.
+  [Saved review history](context/archive/2026-12-31-saved-review-history/) is a complete example.
+- Commits made with Claude have a `Co-Authored-By` line.
+
+The course's own skills and `CLAUDE.md` aren't in the repository, because they are course materials.
 
 ## Build the production image
 

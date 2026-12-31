@@ -27,7 +27,7 @@ Tests follow three non-negotiable principles for this project:
    research disagree about where the failure lives, research is the
    ground truth.
 
-The 181 existing tests are the floor. New tests must close a gap in risk coverage; the number of tests is not a goal.
+The 181 tests that existed when this plan was written (2026-12-30) are the floor. §4 has the current counts. New tests must close a gap in risk coverage; the number of tests is not a goal.
 
 Hot-spot scope used for likelihood weighting: `backend/src/main`, `frontend/src`. The history starts on 2026-12-28 and is mostly initial creation, so churn is weak evidence here.
 
@@ -92,8 +92,21 @@ orchestrator updates Status as artifacts appear on disk.
 - **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03. On 2026-12-31 the same steps passed with two simulated users, and the user closed S-03 with the real check still outstanding, as an accepted risk. It is tracked as checks 5.10 and 5.11 of change `saved-review-history` and in roadmap question 9.
 - **Phases 4 and 5** were split from Phase 1 on 2026-12-30, at the user's request, so that finishing Phase 1 can't mark them complete. They sit after Phase 1 because they don't depend on Phases 2 and 3. Numbers show identity, not order.
 - **Phase 4** is planned in the dedicated E2E lesson (M3L4). Phase 3's e2e journey builds on it.
-- **Phase 2** is roadmap item S-05. Use its change ID, `trusted-review-results`, instead of opening a second change. It is blocked until the user confirms the rule definitions (PRD Open Question 6). It covers the highest risks, so if that happens before Phase 1 starts, do Phase 2 first.
-- **Phase 3** starts after S-03 is built. S-03 must ship with its own tests for #3, #4 and #6; Phase 3 closes the remaining gaps.
+- **Phase 2** is roadmap item S-05. Use its change ID, `trusted-review-results`, instead of opening a second change. It is blocked until the user confirms the rule definitions (PRD Open Question 6). It covers the highest risks, so once that happens, do Phase 2 next.
+- **Phase 3** can start: S-03 and S-07 are built, and both shipped with their own tests. The phase stays `not started`, because its change folder isn't open and the remaining gaps haven't been researched.
+
+### Phase 3: Delivered and Remaining
+
+Reconciled on 2026-12-31. The delivered tests pass, but they don't complete the phase.
+
+| Risk | Delivered with S-03 and S-07 | Remaining |
+|---|---|---|
+| #3 | Privacy limits, blocked saves, and no story text in tables, logs, session or waiting results, also after a failed save | Research whether any generated field or save path is missed. Repeat for revised versions once S-04 exists. |
+| #4 | A second user is refused on opening, changing, deleting and retrying a save, and sees only their own list | Manual check with two real Google accounts (roadmap question 9). New operations on versions and findings, once S-04 and S-06 exist. |
+| #6 | All-or-nothing saves and deletions, and an upgrade to V4 that keeps accounts and usage | An upgrade with existing reviews, because V4 created their tables and no later migration exists. A failed re-check, once S-04 exists. |
+| #3, #4, #6 | Nothing in a real browser | The planned e2e journey, which builds on Phase 4 |
+
+§6.5 names the delivered tests.
 
 ### Product Decision: Results After an Edit
 
@@ -136,13 +149,14 @@ From the Phase 1 research of 2026-12-30 (`research.md` in the archived Phase 1 c
 
 ## 4. Stack
 
-The base is small in files but dense in tests. All tests passed locally on 2026-12-30.
+The base is small in files but dense in tests. All tests passed locally on both dates. The baseline is the state after Phase 1, before S-03 and S-07.
 
-| Part | Test files | Tests |
-|---|---|---|
-| Backend | 9 | 158 |
-| Frontend | 2 | 47 |
-| E2E | 0 | 0 |
+| Part | Test files, 2026-12-30 (baseline) | Tests, 2026-12-30 (baseline) | Test files, 2026-12-31 | Tests, 2026-12-31 |
+|---|---|---|---|---|
+| Backend | 9 | 158 | 13 | 287 |
+| Frontend | 2 | 47 | 3 | 105 |
+| E2E | 0 | 0 | 0 | 0 |
+| Total | 11 | 205 | 16 | 392 |
 
 | Layer | Tool | Version | Notes |
 |---|---|---|---|
@@ -214,7 +228,7 @@ Use this for anything the review screen shows or hides after an edit, a late ans
 
 ### 6.5 Testing an operation on saved reviews
 
-Use this for anything that reads or changes a saved review. S-03 shipped these tests. §3 Phase 3 closes the remaining gaps.
+Use this for anything that reads or changes a saved review. S-03 and S-07 shipped these tests. §3 Phase 3 lists the remaining gaps.
 
 - **Location, in `backend/src/test/java/com/speclint/review/`:**
   - `SavedReviewTests.java`: listing, opening, changing and deleting a review, with two users
@@ -258,6 +272,7 @@ Exclusions agreed with the user (Phase 2 interview, Q5).
 ## 8. Freshness Ledger
 
 - Strategy (§1–§5) last reviewed: 2026-12-30
+- Test counts last verified: 2026-12-31
 - Stack versions last verified: 2026-12-30
 - AI-native tool references last verified: 2026-12-30
 

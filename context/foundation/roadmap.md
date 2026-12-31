@@ -64,7 +64,8 @@ Navigation aid — groups items that share a Prerequisites chain. Canonical orde
 
 ## Baseline
 
-What's already in place in the codebase as of `2026-12-30` (auto-researched + user-confirmed).
+What was in place in the codebase on `2026-12-30`, before the first slice (auto-researched + user-confirmed).
+This is a historical snapshot. For the current state, see the statuses in "At a glance".
 Foundations below assume these are present and do NOT re-scaffold them.
 
 - **Frontend:** partial — application shell, routing and one shared button exist; no product screens (`frontend/src/app/`, `frontend/src/pages/HomePage.tsx`)
@@ -208,17 +209,19 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 ## Backlog Handoff
 
+Updated 2026-12-31. "done" means that the change is complete and archived.
+
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes |
 | --- | --- | --- | --- | --- |
-| F-01 | deployed-app-skeleton | Deploy the app skeleton to a public address | yes | Run `/10x-plan deployed-app-skeleton` |
-| S-01 | google-sign-in | Sign in and out with Google | yes | Run `/10x-plan google-sign-in` |
-| S-02 | first-scored-review | Review a pasted story and show score and findings | no | Needs F-01 and S-01 |
-| S-03 | saved-review-history | Save, list and reopen reviews | no | Needs S-02 |
-| S-04 | revise-and-compare | Submit a revision and compare versions | no | Needs S-03 |
-| S-05 | trusted-review-results | Calibrate and evaluate review quality | no | Needs confirmed rule definitions and S-02 |
+| F-01 | deployed-app-skeleton | Deploy the app skeleton to a public address | done | — |
+| S-01 | google-sign-in | Sign in and out with Google | done | Two manual checks are open: question 9 |
+| S-02 | first-scored-review | Review a pasted story and show score and findings | done | — |
+| S-03 | saved-review-history | Save, list and reopen reviews | done | One manual check is open, as an accepted risk: question 9 |
+| S-04 | revise-and-compare | Submit a revision and compare versions | yes | S-03 is done. Run `/10x-plan revise-and-compare` |
+| S-05 | trusted-review-results | Calibrate and evaluate review quality | no | S-02 is done. Still needs confirmed rule definitions: question 6 |
 | S-06 | dismiss-findings | Dismiss and reopen findings | no | Needs S-04 |
-| S-07 | delete-saved-review | Delete a saved review | no | Needs S-03 |
-| S-08 | clarification-questions | Show questions for the Product Owner | no | Needs S-02; first candidate to cut |
+| S-07 | delete-saved-review | Delete a saved review | done | One production check is open: question 9 |
+| S-08 | clarification-questions | Show questions for the Product Owner | yes | S-02 is done. First candidate to cut, so decide that first |
 
 ## Open Roadmap Questions
 
@@ -233,6 +236,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 9. **Do these manual checks pass?** — Owner: user. They have no recorded result, and none needs a paid call unless noted. Block: none.
    - Account switch with two real Google accounts: the steps are in S-03, and saving one review per account needs two paid calls. The user accepted the risk on 2026-12-31, after the same steps passed with two simulated users.
    - Offline: submitting shows an error and keeps the text, and reconnecting sends nothing. An automated test covers this.
+   - Deleting a review on the public site. It passed locally with simulated accounts (S-07). It needs a saved review, and creating one is a paid call.
    - Reloading the page removes the story.
    - After signing out, Back shows no story or result.
    - Cancelling at Google returns to the sign-in page with a message (S-01, step 3.6).
