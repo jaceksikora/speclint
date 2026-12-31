@@ -7,7 +7,7 @@ function PageHeading({ className, ...props }: React.ComponentProps<"h2">) {
     <h2
       data-slot="page-heading"
       className={cn(
-        "text-xl font-semibold tracking-tight outline-none",
+        "text-page-title font-medium tracking-tight wrap-break-word outline-none",
         className
       )}
       {...props}

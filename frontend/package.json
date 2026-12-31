@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@fontsource/google-sans": "^6.0.2",
     "@tanstack/react-query": "^5.109.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
