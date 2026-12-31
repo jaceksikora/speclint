@@ -48,7 +48,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
 | S-05 | trusted-review-results | rely on findings that meet the accuracy and repeatability targets | S-02 | FR-003, FR-004, FR-005, US-01 | blocked |
 | S-06 | dismiss-findings | dismiss a false alarm and reopen it | S-04 | FR-008, US-01 | proposed |
-| S-07 | delete-saved-review | permanently delete a saved review | S-03 | FR-013 | proposed |
+| S-07 | delete-saved-review | permanently delete a saved review | S-03 | FR-013 | done |
 | S-08 | clarification-questions | see questions to clarify with the Product Owner | S-02 | FR-006 | proposed |
 
 ## Streams
@@ -191,7 +191,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Deletion cannot be undone, so it must remove every version and finding of that review and nothing belonging to another user.
-- **Status:** proposed
+- **Status:** done
 
 ### S-08: Questions for the Product Owner
 
@@ -260,3 +260,4 @@ Foundations below assume these are present and do NOT re-scaffold them.
 - **F-01: (foundation) the current app skeleton runs with its database at a public HTTPS address, and a passing CI run gates each deployment** — Archived 2026-12-30 → `context/archive/2026-12-30-deployed-app-skeleton/`. Lesson: —.
 - **S-02: user can read the privacy notice, paste a user story and see its quality score, findings and score breakdown, clearly marked as not saved** — Archived 2026-12-30 → `context/archive/2026-12-30-first-scored-review/`. Lesson: —.
 - **S-03: user can have a review saved without its story text, then find it in their own list, reopen it and set its status (NEW, IN_PROGRESS or COMPLETED)** — Archived 2026-12-31 → `context/archive/2026-12-31-saved-review-history/`. Lesson: —.
+- **S-07: user can permanently delete one of their saved reviews after confirming** — Archived 2026-12-31 → `context/archive/2026-12-31-delete-saved-review/`. Lesson: —.
