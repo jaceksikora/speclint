@@ -35,3 +35,19 @@ This replaces the rename request above.
 - Session expiry: clear sensitive data and explain why.
 - Failed new review: keep the current input, but show no outdated result.
 - Failed save: keep the result visible until the user edits the input, then hide it.
+
+### Check 3.10 with simulated users, 2026-12-31
+
+The user has no second Google account available, so 5.10 and 5.11 stay pending. As extra evidence, the same steps passed in Chrome with two simulated users:
+
+- **Real:** frontend, backend, sign-in code, sessions, CSRF protection and PostgreSQL (a throwaway database).
+- **Simulated:** Google's sign-in and the AI, through configuration only. No production code changed and no paid call was made.
+- **Not covered:** Google's own sign-in and account selection, and a person looking at the page.
+- **To repeat it:** see `simulated-accounts/README.md`.
+
+### Accepted residual risk, 2026-12-31
+
+The user accepts the simulated run as evidence of how the application behaves. Checks 5.10 and 5.11 with two real Google accounts have not been run. They stay pending and are not marked as passed.
+
+- **Risk:** a problem that appears only with Google's real sign-in or account selection would not have been noticed.
+- **To close it:** run both checks when a second Google account is available.

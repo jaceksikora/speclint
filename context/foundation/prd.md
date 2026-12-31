@@ -141,6 +141,8 @@ Users can also reopen and delete their saved reviews.
   > Socrates: Counter-argument considered: "findings may be unclear without the original story." Resolution: kept; findings must make sense on their own.
 - FR-013: User can delete a saved review. Priority: must-have
   > Socrates: Counter-argument considered: "an accidental delete can't be undone." Resolution: kept; the user is asked to confirm.
+- FR-017: User can set the status of a saved review: NEW (default), IN_PROGRESS or COMPLETED. Priority: must-have
+  > Added 2026-12-31 by user decision, instead of renaming reviews. The status is the user's own note about their progress. It never changes the score, findings or AI evaluation.
 
 ### Acceptance criteria for FR-002
 
@@ -180,9 +182,9 @@ Errors (none of these produce a score unless stated):
 - Rate limit: the user is told that the service is busy or that a usage limit was reached, and when to try again if known.
 - Invalid or incomplete analysis: it is not scored or saved, the user is told why, and they can retry manually.
 - Duplicate submission: submitting again while an analysis is running does not start a second one or create a second saved version.
-- Failed persistence: a completed result stays visible with its score, is clearly marked as not saved, and saving can be retried without a new analysis.
+- Failed persistence: a completed result stays visible with its score, is clearly marked as not saved, and saving can be retried without a new analysis. The retry is available for a limited time (initially 30 minutes) and never creates a second review. If the user edits the story, the unsaved result is hidden.
 - Failed re-check: for any of the reasons above, or if the privacy check blocks saving, the previous successfully saved version stays unchanged and available.
-- Story text stays available for a manual retry only while the page is open. After a reload, the user pastes it again.
+- Story text stays available for a manual retry only while the page is open. After a reload, the user pastes it again. When the session ends or the account changes, the text and loaded reviews are cleared, and the user is told why.
 
 ### Scope reduction order
 
@@ -240,6 +242,7 @@ Rules are context-aware. SPEC-001, SPEC-005, SPEC-007, SPEC-008, SPEC-009 and SP
 | Term | Applies to | Values |
 |---|---|---|
 | Finding | One individual problem reported under one rule | Open or dismissed, set by the user |
+| Review status | One saved review | NEW, IN_PROGRESS, COMPLETED, set by the user |
 | Rule evaluation status | One rule in one analysis | PASSED, FAILED, NOT_APPLICABLE |
 | Rule comparison status | One rule across two successive saved versions | Resolved, Remaining, New, No longer applicable, Newly applicable, Unchanged |
 
@@ -317,7 +320,7 @@ Only FAILED to PASSED counts as Resolved. A rule without an evaluation has none 
 Each user has a personal account and signs in to reach their own review history and quality scores.
 
 - One application role: all users have the same permissions, regardless of their professional role.
-- Saved reviews are private and accessible only to their creator.
+- Saved reviews are private and accessible only to their creator, who alone can change their status.
 - Users can delete their own reviews.
 - Signed-out visitors who open a protected page are sent to sign-in.
 - Users sign in with their Google account; the product does not manage passwords.

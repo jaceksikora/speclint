@@ -3,7 +3,7 @@ project: "SpecLint"
 version: 1
 status: draft
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 prd_version: 1
 main_goal: speed
 top_blocker: decisions
@@ -25,7 +25,7 @@ milestone_status: open
 - **Intent:** A Business Analyst can take one user story through the whole workflow: sign in, review, save, revise, compare and manage the results. The findings meet the PRD's accuracy and repeatability targets.
 - **Source materials:** `context/foundation/prd.md` (v1)
 - **Done when:** every F-NN and S-NN below is `done`.
-- **Scope anchors:** US-01, FR-001 to FR-006, FR-008 to FR-016 (the PRD merged FR-007 into FR-016)
+- **Scope anchors:** US-01, FR-001 to FR-006, FR-008 to FR-017 (the PRD merged FR-007 into FR-016)
 
 ## Vision recap
 
@@ -44,7 +44,7 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | F-01 | deployed-app-skeleton | (foundation) the current app skeleton runs at a public HTTPS address | — | NFR: response time (release environment) | done |
 | S-01 | google-sign-in | sign in with Google, reach a private start page and sign out | — | FR-001, FR-014, FR-015, US-01 | done |
 | S-02 | first-scored-review | paste a user story and see its quality score and findings | F-01, S-01 | FR-002, FR-003, FR-004, FR-005, FR-016, US-01 | done |
-| S-03 | saved-review-history | find and reopen their own saved reviews | S-02 | FR-011, FR-012 | proposed |
+| S-03 | saved-review-history | find and reopen their own saved reviews, and set their status | S-02 | FR-011, FR-012, FR-017 | in-progress |
 | S-04 | revise-and-compare | submit a revised story and see what changed | S-03 | FR-009, FR-010, US-01 | proposed |
 | S-05 | trusted-review-results | rely on findings that meet the accuracy and repeatability targets | S-02 | FR-003, FR-004, FR-005, US-01 | blocked |
 | S-06 | dismiss-findings | dismiss a false alarm and reopen it | S-04 | FR-008, US-01 | proposed |
@@ -121,19 +121,22 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 ### S-03: Saved review history
 
-- **Outcome:** user can have a review saved without its story text, then find it in their own list and reopen it.
+- **Outcome:** user can have a review saved without its story text, then find it in their own list, reopen it and set its status (NEW, IN_PROGRESS or COMPLETED).
 - **Change ID:** saved-review-history
-- **PRD refs:** FR-011, FR-012
+- **PRD refs:** FR-011, FR-012, FR-017
 - **Prerequisites:** S-02
 - **Parallel with:** S-05, S-08
 - **Blockers:** —
 - **Unknowns:**
-  - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Owner: user. Block: no.
-- **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both. Put the account ID in the key of every cached per-user query, so that a new user never sees the previous user's reviews after an account switch. (Finding F2 from the Phase 1 review in `test-plan.md`)
+  - What should happen to unsaved work? Today the text is lost without a message when the session expires, and a new review removes the previous result even if the new one fails. (Finding F7 from S-02) — Resolved 2026-12-31: on session expiry, clear the text and explain why. If a new review fails, keep the text but show no old result. If saving fails, keep the result until the user edits the text. — Owner: user. Block: no.
+- **Risk:** This is the first time review data is stored, so the privacy check before saving and the per-user access checks must land here. Later slices rely on both. Put the account ID in the key of every cached per-user query, and let the server refuse every saved review request from a page that displays another account. The key alone isn't enough: an old tab could load the new user's reviews under the previous user's email. (Finding F2 from the Phase 1 review in `test-plan.md`)
 - **Pending check to complete here:** account switch with two real Google accounts. Not run yet; the user deferred it to this slice on 2026-12-30. S-03 is not done until it passes. (Check 3.10 of change `testing-critical-journeys-and-screen-state`)
   - Steps: turn paid calls off with `ANTHROPIC_API_KEY=not-configured`. Sign in as A in tab A. In tab B, sign out and sign in as B. Within 60 seconds of loading tab A, submit a synthetic story there.
   - Expected in tab A: B's email, an empty form, and the message that the account has changed and the review was not submitted.
-- **Status:** proposed
+  - Added 2026-12-31, saved review isolation: first save one synthetic review in each account. Then repeat the switch and, instead of submitting, open the review list in tab A. Repeat it again with one of A's reviews open, and change its status.
+  - Expected in tab A each time: a message that the account has changed, and B's email. A's reviews are gone, B's reviews never appear under A's email, and the status of A's review is unchanged.
+  - Accepted residual risk, 2026-12-31: no second Google account is available, so this check is still pending. The same steps passed with two simulated users, which the user accepts as evidence of application behaviour. See `change.md` of `saved-review-history`.
+- **Status:** in-progress
 
 ### S-04: Revise and compare
 

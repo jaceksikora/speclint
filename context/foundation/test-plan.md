@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-30
+> Last updated: 2026-12-31
 
 ## 1. Strategy
 
@@ -89,7 +89,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 **Order and dependencies:**
 
-- **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03, which is not done until it passes.
+- **Phase 1** is complete except for one manual check with two real Google accounts (3.10). It has not been run. The user deferred it to roadmap item S-03, which is not done until it passes. On 2026-12-31 the same steps passed with two simulated users, and the user accepted the missing real check as a residual risk.
 - **Phases 4 and 5** were split from Phase 1 on 2026-12-30, at the user's request, so that finishing Phase 1 can't mark them complete. They sit after Phase 1 because they don't depend on Phases 2 and 3. Numbers show identity, not order.
 - **Phase 4** is planned in the dedicated E2E lesson (M3L4). Phase 3's e2e journey builds on it.
 - **Phase 2** is roadmap item S-05. Use its change ID, `trusted-review-results`, instead of opening a second change. It is blocked until the user confirms the rule definitions (PRD Open Question 6). It covers the highest risks, so if that happens before Phase 1 starts, do Phase 2 first.
@@ -103,8 +103,8 @@ Decided by the user on 2026-12-30. When the user edits a story that already has 
 - **Review errors:** an edit also clears an old review error, unless a review is running.
 - **After a failed re-check:** the old result stays hidden and the edited text stays available.
 - **Not affected:** saved versions stay unchanged and available, as the PRD requires.
-- **Open for S-03:** what happens to a completed result that could not be saved when the user then edits the text. The PRD says that such a result stays visible and saving can be retried.
-- **Not decided here:** how to handle text lost when a session expires. This stays with S-03.
+- **Unsaved result (decided 2026-12-31, built in S-03):** a completed result that could not be saved stays visible until the user edits the text. Then it is hidden.
+- **Session expiry (decided 2026-12-31, built in S-03):** the text and loaded reviews are cleared, and a message explains why.
 
 ### Product Decision: Account Switch in Another Tab
 
@@ -202,6 +202,7 @@ Use this for anything the review screen shows or hides after an edit, a late ans
 ### 6.2 Adding an e2e journey
 
 - TBD — see §3 Phase 4 for a full review with isolated sign-in and a fake AI provider.
+- **Starting point:** `simulated-accounts/README.md` in change `saved-review-history` runs the real app with a local sign-in server and a fake AI, without production code changes. It is not part of the test suite.
 
 ### 6.3 Running the 512 MB release check
 

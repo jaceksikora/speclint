@@ -590,26 +590,26 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Manual
 
-- [ ] 4.10 Saved and blocked messages are clear on the real page, and the keyboard reaches every control
+- [x] 4.10 Saved and blocked messages are clear on the real page, and the keyboard reaches every control — 0e89b7f
 
 ### Phase 5: Saved Reviews Screens and Final Checks
 
 #### Automated
 
-- [x] 5.1 The list shows loading, empty, error with retry, and filled states
-- [x] 5.2 An opened review shows its result as plain text, and an unknown one says it wasn't found
-- [x] 5.3 Changing the status sends only the status, updates the list, and returns to the old value on failure
-- [x] 5.4 Typed text is still there after visiting saved reviews, and is cleared on sign-out, session end and account change
-- [x] 5.5 After an account switch in another tab, opening the list, opening a review and changing a status show no data of either user under the wrong email
-- [x] 5.6 The list refreshes after a review attempt, also when the attempt shows an error
-- [x] 5.7 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
-- [x] 5.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
-- [x] 5.9 The production image builds: `docker build .`
-- [x] 5.14 An error or an unknown review is shown after one request, without automatic retries
+- [x] 5.1 The list shows loading, empty, error with retry, and filled states — 529e88d
+- [x] 5.2 An opened review shows its result as plain text, and an unknown one says it wasn't found — 529e88d
+- [x] 5.3 Changing the status sends only the status, updates the list, and returns to the old value on failure — 529e88d
+- [x] 5.4 Typed text is still there after visiting saved reviews, and is cleared on sign-out, session end and account change — 529e88d
+- [x] 5.5 After an account switch in another tab, opening the list, opening a review and changing a status show no data of either user under the wrong email — 529e88d
+- [x] 5.6 The list refreshes after a review attempt, also when the attempt shows an error — 529e88d
+- [x] 5.7 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/` — 529e88d
+- [x] 5.8 All backend checks pass: `.\mvnw.cmd verify` in `backend/` — 529e88d
+- [x] 5.9 The production image builds: `docker build .` — 529e88d
+- [x] 5.14 An error or an unknown review is shown after one request, without automatic retries — 529e88d
 
 #### Manual
 
 - [ ] 5.10 Check 3.10, submitting: after switching from A to B in another tab, submitting in the old tab shows B's email, an empty form and the account message
 - [ ] 5.11 Check 3.10, saved reviews: after the same switch, opening the list and changing the status of A's open review are refused, no review appears under the wrong email, and A's status is unchanged
-- [ ] 5.12 A saved review and its status are still there after signing out and in with a real account
+- [x] 5.12 A saved review and its status are still there after signing out and in with a real account — 529e88d
 - [ ] 5.13 After an approved deployment: V4 is applied, a review can be saved and reopened, the logs contain no story or finding text, and memory use is recorded
