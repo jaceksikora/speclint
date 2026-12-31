@@ -269,15 +269,15 @@ No schema change, so the previous application version works with the same databa
 
 #### Automated
 
-- [x] 2.1 Saved review tests pass in `frontend/`: `npx vitest run src/pages/SavedReviews.test.tsx`
-- [x] 2.2 All frontend tests pass in `frontend/`: `npm test`
-- [x] 2.3 Lint passes in `frontend/`: `npm run lint`, or the Docker command in `README.md` if Windows blocks Oxlint
-- [x] 2.4 Type check and build pass in `frontend/`: `npm run build`
-- [x] 2.5 Temporarily removing the form reset makes the New review test fail
+- [x] 2.1 Saved review tests pass in `frontend/`: `npx vitest run src/pages/SavedReviews.test.tsx` — 09b6cb1
+- [x] 2.2 All frontend tests pass in `frontend/`: `npm test` — 09b6cb1
+- [x] 2.3 Lint passes in `frontend/`: `npm run lint`, or the Docker command in `README.md` if Windows blocks Oxlint — 09b6cb1
+- [x] 2.4 Type check and build pass in `frontend/`: `npm run build` — 09b6cb1
+- [x] 2.5 Temporarily removing the form reset makes the New review test fail — 09b6cb1
 
 #### Manual
 
-- [x] 2.6 With simulated accounts, cancelling keeps the review, and confirming removes it from the list, also after a reload
-- [x] 2.7 The deleted review's address shows "Review not found" when opened directly, and the browser's Back button shows no deleted content
-- [x] 2.8 The second simulated user can't open or delete the first user's review, and keeps their own
-- [x] 2.9 The dialog works with the keyboard only, and is readable in a narrow window
+- [x] 2.6 With simulated accounts, cancelling keeps the review, and confirming removes it from the list, also after a reload — 09b6cb1
+- [x] 2.7 The deleted review's address shows "Review not found" when opened directly, and the browser's Back button shows no deleted content — 09b6cb1
+- [x] 2.8 The second simulated user can't open or delete the first user's review, and keeps their own — 09b6cb1
+- [x] 2.9 The dialog works with the keyboard only, and is readable in a narrow window — 09b6cb1

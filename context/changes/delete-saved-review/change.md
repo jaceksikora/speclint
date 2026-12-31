@@ -1,7 +1,7 @@
 ---
 change_id: delete-saved-review
 title: Let users permanently delete their own saved reviews
-status: implementing
+status: implemented
 created: 2026-12-31
 updated: 2026-12-31
 archived_at: null
