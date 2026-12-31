@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -41,7 +42,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Listing, opening and changing saved reviews, always with a second user who must not see them. */
+/** Listing, opening, changing and deleting saved reviews, always with a second user who must not see them. */
 @Import(TestcontainersConfiguration.class)
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -191,9 +192,34 @@ class SavedReviewTests {
 				.isEqualTo(unknown);
 			assertThat(body(changeStatus("ben", unavailable, completed).andExpect(status().isNotFound())))
 				.isEqualTo(unknown);
+			assertThat(body(as("ben", delete("/api/reviews/{id}", unavailable)).andExpect(status().isNotFound())))
+				.isEqualTo(unknown);
 		}
 
 		assertThat(open("anna", id)).isEqualTo(before);
+	}
+
+	@Test
+	void deletesOnlyTheChosenReview() throws Exception {
+		String other = review("anna");
+		review("ben");
+		List<String> others = storedRows();
+		String id = review("anna");
+		assertThat(storedRows()).hasSize(51);
+
+		assertThat(body(as("anna", delete("/api/reviews/{id}", id)).andExpect(status().isNoContent()))).isEmpty();
+
+		assertThat(storedRows()).hasSize(34).isEqualTo(others);
+		as("anna", get("/api/reviews")).andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].id").value(other));
+		for (MockHttpServletRequestBuilder operation : List.of(get("/api/reviews/{id}", id),
+				patch("/api/reviews/{id}", id).contentType(MediaType.APPLICATION_JSON)
+					.content("{\"status\": \"COMPLETED\"}"),
+				delete("/api/reviews/{id}", id))) {
+			as("anna", operation).andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.code").value("REVIEW_NOT_FOUND"));
+		}
+		assertThat(storedRows()).isEqualTo(others);
 	}
 
 	@Test
@@ -223,7 +249,7 @@ class SavedReviewTests {
 			this.mvc.perform(operation.with(csrf()).header("X-Displayed-Account", accountId("anna")))
 				.andExpect(status().isUnauthorized());
 		}
-		for (MockHttpServletRequestBuilder change : operations(id).subList(2, 4)) {
+		for (MockHttpServletRequestBuilder change : operations(id).subList(2, 5)) {
 			this.mvc.perform(change.with(user("anna")).header("X-Displayed-Account", accountId("anna")))
 				.andExpect(status().isForbidden());
 		}
@@ -245,12 +271,12 @@ class SavedReviewTests {
 		assertThat(open("anna", id).path("score").intValue()).isEqualTo(65);
 	}
 
-	/** Every saved review operation. The last two change data. */
+	/** Every saved review operation. The last three change data. */
 	private static List<MockHttpServletRequestBuilder> operations(String id) {
 		return List.of(get("/api/reviews"), get("/api/reviews/{id}", id),
 				patch("/api/reviews/{id}", id).contentType(MediaType.APPLICATION_JSON)
 					.content("{\"status\": \"COMPLETED\"}"),
-				post("/api/reviews/{id}/save", id));
+				post("/api/reviews/{id}/save", id), delete("/api/reviews/{id}", id));
 	}
 
 	private void expectAccountChanged(MockHttpServletRequestBuilder operation) throws Exception {
@@ -291,6 +317,14 @@ class SavedReviewTests {
 				UNION ALL SELECT entry::text FROM finding entry
 				ORDER BY 1
 				""").query(String.class).list();
+	}
+
+	/** The results together with their reviews: 17 rows for each review. */
+	private List<String> storedRows() {
+		return Stream
+			.concat(this.jdbc.sql("SELECT entry::text FROM review entry ORDER BY 1").query(String.class).list().stream(),
+					storedResults().stream())
+			.toList();
 	}
 
 	private String accountId(String user) {

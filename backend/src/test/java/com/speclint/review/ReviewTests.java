@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -537,6 +538,35 @@ class ReviewTests {
 	}
 
 	@Test
+	void aDeletedReviewCannotBeSavedAgain() throws Exception {
+		UUID id = failToSave("anna");
+		deleteReview("anna", id).andExpect(status().isNotFound());
+		// As if the save had succeeded but its answer had been lost: the result is saved and still waiting.
+		this.store.save(this.pending.find("anna", id).orElseThrow());
+		assertThat(onlyReviewId("anna")).isEqualTo(id);
+
+		deleteReview("anna", id).andExpect(status().isNoContent());
+
+		retrySave("anna", id).andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.code").value("SAVE_NOT_AVAILABLE"));
+		assertThat(count("review")).isZero();
+	}
+
+	@Test
+	void deletingAReviewGivesNoAnalysisBack() throws Exception {
+		addFinishedUsage("anna", 19, NOON);
+		submit("anna", STORY).andExpect(status().isOk());
+		List<String> usage = usageRows();
+
+		deleteReview("anna", onlyReviewId("anna")).andExpect(status().isNoContent());
+
+		assertThat(usageRows()).hasSize(20).isEqualTo(usage);
+		submit("anna", STORY).andExpect(status().isTooManyRequests())
+			.andExpect(jsonPath("$.code").value("USER_LIMIT"));
+		verify(this.analyzer, times(1)).analyze(anyString());
+	}
+
+	@Test
 	void signingOutRemovesOnlyTheUsersOwnWaitingResult() throws Exception {
 		UUID anna = failToSave("anna");
 		UUID ben = failToSave("ben");
@@ -693,6 +723,12 @@ class ReviewTests {
 			.perform(displayedAccount == null ? request : request.header("X-Displayed-Account", displayedAccount));
 	}
 
+	private ResultActions deleteReview(String user, UUID id) throws Exception {
+		return this.mvc.perform(delete("/api/reviews/{id}", id).with(user(user))
+			.with(csrf())
+			.header("X-Displayed-Account", accountId(user)));
+	}
+
 	private String accountId(String user) {
 		return Long.toString(this.accounts.findOrCreate(user));
 	}
@@ -766,6 +802,10 @@ class ReviewTests {
 
 	private long countUsage() {
 		return this.jdbc.sql("SELECT count(*) FROM analysis_usage").query(Long.class).single();
+	}
+
+	private List<String> usageRows() {
+		return this.jdbc.sql("SELECT entry::text FROM analysis_usage entry ORDER BY id").query(String.class).list();
 	}
 
 	private void addFinishedUsage(String user, int count, Instant start) {

@@ -1,0 +1,23 @@
+---
+change_id: delete-saved-review
+title: Let users permanently delete their own saved reviews
+status: implementing
+created: 2026-12-31
+updated: 2026-12-31
+archived_at: null
+---
+
+## Notes
+
+Implement S-07 from the roadmap.
+
+Keep the scope minimal:
+- Allow users to delete their own saved reviews.
+- Require explicit confirmation before deletion.
+- Enforce ownership on the backend.
+- Remove associated review data consistently.
+- Update the UI after successful deletion.
+- Include targeted regression and integration tests.
+- No additional paid AI calls.
+
+Follow the existing architecture and test plan.

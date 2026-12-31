@@ -15,7 +15,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionException;
 
-/** Saves reviews and opens them for their owner. It has no access to the AI, so retrying a save can never start another analysis. */
+/** Saves reviews, and opens, changes and deletes them for their owner. It has no access to the AI, so retrying a save can never start another analysis. */
 @Service
 class SavedReviewService {
 
@@ -105,6 +105,15 @@ class SavedReviewService {
 			throw new ReviewException(Code.REVIEW_NOT_FOUND);
 		}
 		return status;
+	}
+
+	/** Permanent. Usage limits don't change, because they are counted separately from saved reviews. */
+	void delete(String googleSubject, String displayedAccount, String id) {
+		long accountId = requireDisplayedAccount(googleSubject, displayedAccount);
+		UUID reviewId = parse(id).filter(parsed -> this.store.delete(accountId, parsed))
+			.orElseThrow(() -> new ReviewException(Code.REVIEW_NOT_FOUND));
+		// A saved review can still be waiting if its save succeeded without an answer. A retry would bring it back.
+		this.pending.remove(googleSubject, reviewId);
 	}
 
 	/**

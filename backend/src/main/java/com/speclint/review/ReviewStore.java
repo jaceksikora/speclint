@@ -16,7 +16,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Saves reviews, and reads and updates them for their owner. Every read and update filters by account. */
+/** Saves reviews, and reads, updates and deletes them for their owner. Each of these filters by account. */
 @Component
 class ReviewStore {
 
@@ -139,6 +139,32 @@ class ReviewStore {
 			.param("review", reviewId)
 			.param("user", accountId)
 			.update() == 1;
+	}
+
+	/**
+	 * Deletes the review with all its versions, or nothing. Returns false if it doesn't exist or belongs to
+	 * someone else.
+	 */
+	@Transactional(timeout = SAVE_TIMEOUT_SECONDS)
+	boolean delete(long accountId, UUID reviewId) {
+		// The only owner check. The lock also makes parallel changes wait and keeps new versions out.
+		boolean owned = this.jdbc.sql("SELECT id FROM review WHERE id = :review AND user_id = :user FOR UPDATE")
+			.param("review", reviewId)
+			.param("user", accountId)
+			.query(UUID.class)
+			.optional()
+			.isPresent();
+		if (!owned) {
+			return false;
+		}
+		// The foreign keys have no cascade, so the rows that reference others go first.
+		for (String statement : List.of(
+				"DELETE FROM finding WHERE version_id IN (SELECT id FROM review_version WHERE review_id = :review)",
+				"DELETE FROM rule_result WHERE version_id IN (SELECT id FROM review_version WHERE review_id = :review)",
+				"DELETE FROM review_version WHERE review_id = :review", "DELETE FROM review WHERE id = :review")) {
+			this.jdbc.sql(statement).param("review", reviewId).update();
+		}
+		return true;
 	}
 
 	/** In rule ID order, each with its findings in their original order. */

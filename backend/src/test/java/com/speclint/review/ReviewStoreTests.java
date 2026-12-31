@@ -33,7 +33,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-/** Saving and reading with a real database. */
+/** Saving, reading and deleting with a real database. */
 @Import(TestcontainersConfiguration.class)
 @AutoConfigureMockMvc
 @SpringBootTest
@@ -69,6 +69,7 @@ class ReviewStoreTests {
 	@BeforeEach
 	@AfterEach
 	void reset() {
+		this.jdbc.sql("DROP TABLE IF EXISTS review_reference").update();
 		TABLES.forEach(table -> this.jdbc.sql("DELETE FROM " + table).update());
 		this.anna = this.accounts.findOrCreate("anna");
 	}
@@ -153,6 +154,48 @@ class ReviewStoreTests {
 		assertThat(this.store.find(this.accounts.findOrCreate("ben"), draft.reviewId())).isEmpty();
 		assertThat(this.store.find(this.anna, UUID.randomUUID())).isEmpty();
 		assertThat(this.store.find(this.anna, draft.reviewId())).isPresent();
+	}
+
+	@Test
+	void deletesEveryVersionOfAReview() {
+		ReviewDraft draft = draft(scored(new Finding("First.", "Fix 1.")));
+		this.store.save(draft);
+		// The application can't add a second version yet.
+		this.jdbc.sql("""
+				WITH version AS (
+				    INSERT INTO review_version (review_id, version_number, score, model, prompt_version,
+				                                rule_set_version, scoring_version, created_at)
+				    SELECT review_id, 2, score, model, prompt_version, rule_set_version, scoring_version, created_at
+				    FROM review_version
+				    RETURNING id
+				), rule AS (
+				    INSERT INTO rule_result (version_id, rule_id, severity, status, penalty)
+				    SELECT version.id, rule_id, severity, status, penalty FROM rule_result, version
+				)
+				INSERT INTO finding (version_id, rule_id, position, explanation, recommendation)
+				SELECT version.id, rule_id, position, explanation, recommendation FROM finding, version
+				""").update();
+		assertThat(TABLES).extracting(this::count).containsExactly(2L, 20L, 2L, 1L);
+
+		assertThat(this.store.delete(this.anna, draft.reviewId())).isTrue();
+
+		assertThat(TABLES).allSatisfy(table -> assertThat(count(table)).isZero());
+	}
+
+	@Test
+	void aFailureWhileDeletingKeepsTheWholeReview() {
+		ReviewDraft draft = draft(scored(new Finding("First.", "Fix 1.")));
+		this.store.save(draft);
+		SavedReview before = this.store.find(this.anna, draft.reviewId()).orElseThrow();
+		// PostgreSQL then refuses the last delete, after everything under the review is gone.
+		this.jdbc.sql("CREATE TABLE review_reference (review_id UUID REFERENCES review (id))").update();
+		this.jdbc.sql("INSERT INTO review_reference SELECT id FROM review").update();
+
+		assertThatThrownBy(() -> this.store.delete(this.anna, draft.reviewId()))
+			.isInstanceOf(DataAccessException.class);
+
+		assertThat(TABLES).extracting(this::count).containsExactly(1L, 10L, 1L, 1L);
+		assertThat(this.store.find(this.anna, draft.reviewId())).contains(before);
 	}
 
 	@Test

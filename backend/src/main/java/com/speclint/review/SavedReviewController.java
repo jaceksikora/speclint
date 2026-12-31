@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -73,6 +74,14 @@ class SavedReviewController {
 			@PathVariable String id, @RequestBody StatusRequest request) {
 		return new StatusResponse(
 				this.reviews.changeStatus(user.getSubject(), displayedAccount, id, request.status()));
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void delete(@AuthenticationPrincipal OidcUser user,
+			@RequestHeader(name = DISPLAYED_ACCOUNT, required = false) String displayedAccount,
+			@PathVariable String id) {
+		this.reviews.delete(user.getSubject(), displayedAccount, id);
 	}
 
 	@PostMapping("/{id}/save")
