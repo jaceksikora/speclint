@@ -176,7 +176,7 @@ test('lists saved reviews with their date, score and status', async () => {
   const link = await screen.findByRole('link', { name: 'Review AAAAAAAA' })
   expect(link.getAttribute('href')).toBe(`/reviews/${ANNAS.id}`)
   const cells = Array.from(link.closest('tr')!.children, (cell) => cell.textContent)
-  expect(cells).toEqual(['Review AAAAAAAA', '5 Jan 2027, 13:00', '85', 'In progress'])
+  expect(cells).toEqual(['Review AAAAAAAA', '5 Jan 2027, 13:00', '85 / 100', 'In progress'])
   expect(screen.queryByText('Loading your reviews…')).toBeNull()
 })
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { Alert } from '@/components/ui/alert'
+import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { useSessionContext } from '@/features/auth/session'
 import {
@@ -31,8 +32,14 @@ export function ReviewStatusSelect({ accountId, reviewId, status }: ReviewStatus
   }, [changed])
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <Label htmlFor="review-status">Review status</Label>
+    <Card className="flex w-full shrink-0 flex-col gap-2 md:w-80">
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor="review-status">Review status</Label>
+        <p role="status" className="text-sm leading-none text-muted-foreground">
+          {change.isPending && 'Saving the status…'}
+          {change.isSuccess && 'Status saved.'}
+        </p>
+      </div>
       <select
         ref={select}
         id="review-status"
@@ -41,7 +48,7 @@ export function ReviewStatusSelect({ accountId, reviewId, status }: ReviewStatus
         onChange={(event) =>
           change.mutate(event.target.value as ReviewStatus, { onSuccess: () => showNotice(null) })
         }
-        className="h-9 rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+        className="h-11 w-full rounded-lg border border-input bg-card px-3 font-medium lg:text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
       >
         {Object.entries(REVIEW_STATUS_LABELS).map(([value, label]) => (
           <option key={value} value={value}>
@@ -49,15 +56,11 @@ export function ReviewStatusSelect({ accountId, reviewId, status }: ReviewStatus
           </option>
         ))}
       </select>
-      <p role="status" className="text-sm text-muted-foreground">
-        {change.isPending && 'Saving the status…'}
-        {change.isSuccess && 'Status saved.'}
-      </p>
       {change.isError && (
         <Alert variant="destructive" role="alert">
           The status was not changed. {describeError(change.error)}
         </Alert>
       )}
-    </div>
+    </Card>
   )
 }

@@ -533,11 +533,11 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [x] 3.1 Existing frontend tests pass without edits, and the new tests pass: `npm test`
-- [x] 3.2 Lint passes: `npm run lint`
-- [x] 3.3 Build passes: `npm run build`
-- [x] 3.4 Screenshots of all New review states pass, and the empty form fits at 1280 × 800
-- [x] 3.5 The breakdown table fits at 390, 375 and 360 px
+- [x] 3.1 Existing frontend tests pass without edits, and the new tests pass: `npm test` — 7acfc3c
+- [x] 3.2 Lint passes: `npm run lint` — 7acfc3c
+- [x] 3.3 Build passes: `npm run build` — 7acfc3c
+- [x] 3.4 Screenshots of all New review states pass, and the empty form fits at 1280 × 800 — 7acfc3c
+- [x] 3.5 The breakdown table fits at 390, 375 and 360 px — 7acfc3c
 
 #### Manual
 
@@ -550,10 +550,10 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Automated
 
-- [ ] 4.1 All frontend tests pass, with only the list score expectation changed: `npm test`
-- [ ] 4.2 Lint passes: `npm run lint`
-- [ ] 4.3 Build passes: `npm run build`
-- [ ] 4.4 Screenshots of all list, opened review and dialog states pass at their sizes
+- [x] 4.1 All frontend tests pass, with only the list score expectation changed: `npm test`
+- [x] 4.2 Lint passes: `npm run lint`
+- [x] 4.3 Build passes: `npm run build`
+- [x] 4.4 Screenshots of all list, opened review and dialog states pass at their sizes
 
 #### Manual
 

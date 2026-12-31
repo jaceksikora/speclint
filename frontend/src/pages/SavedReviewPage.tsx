@@ -1,7 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { Card } from '@/components/ui/card'
 import { PageHeading } from '@/components/ui/page-heading'
 import { useCurrentUser } from '@/features/auth/session'
 import { DeleteReview } from '@/features/review/DeleteReview'
@@ -59,12 +61,14 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
     )
   }
   return (
-    <div className="flex flex-col items-start gap-6">
-      <BackToList />
+    <div className="flex flex-col items-start gap-6 lg:gap-8">
+      <div className="-mb-2 lg:-mb-6 roomy:-mt-4">
+        <BackToList />
+      </div>
       {isPending && (
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading the review…
-        </p>
+        <Card asChild className="w-full text-muted-foreground sm:p-6 lg:text-lg">
+          <p role="status">Loading the review…</p>
+        </Card>
       )}
       {error && (
         <LoadError
@@ -75,13 +79,17 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
       )}
       {review && (
         <>
-          <div>
-            <PageHeading>{review.identifier}</PageHeading>
-            <p className="text-sm text-muted-foreground">{formatDate(review.createdAt)}</p>
+          <div className="flex w-full flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0">
+              <PageHeading>{review.identifier}</PageHeading>
+              <p className="mt-1 font-mono text-sm lg:text-xl roomy:text-2xl">
+                {formatDate(review.createdAt)}
+              </p>
+            </div>
+            <ReviewStatusSelect accountId={accountId} reviewId={review.id} status={review.status} />
           </div>
-          <ReviewStatusSelect accountId={accountId} reviewId={review.id} status={review.status} />
           <div className="w-full">
-            <ReviewResult review={review.result} />
+            <ReviewResult review={review.result} hideHeading />
           </div>
           <DeleteReview
             accountId={accountId}
@@ -99,7 +107,11 @@ function OpenedReview({ accountId, id }: { accountId: number; id: string }) {
 
 function BackToList() {
   return (
-    <Link to="/reviews" className="text-sm underline underline-offset-4">
+    <Link
+      to="/reviews"
+      className="inline-flex items-center gap-2 underline-offset-4 hover:underline lg:gap-3 lg:text-xl roomy:text-2xl"
+    >
+      <ArrowLeft aria-hidden="true" className="size-5 lg:size-6" />
       Back to saved reviews
     </Link>
   )

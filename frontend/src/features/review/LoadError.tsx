@@ -10,8 +10,8 @@ interface LoadErrorProps {
 
 export function LoadError({ title, error, onRetry }: LoadErrorProps) {
   return (
-    <div className="flex flex-col items-start gap-3">
-      <Alert variant="destructive" role="alert">
+    <div className="flex w-full flex-col items-start gap-4">
+      <Alert variant="destructive" role="alert" className="lg:text-base">
         {title} {describeError(error)}
       </Alert>
       <Button variant="outline" onClick={onRetry}>

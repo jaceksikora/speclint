@@ -69,7 +69,7 @@ export function DeleteReview({
       <AlertDialogTrigger asChild>
         <Button variant="outline">Delete review</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="border-highlight/60">
         <AlertDialogTitle>Delete {identifier}?</AlertDialogTitle>
         <AlertDialogDescription>
           This permanently deletes the review and its findings. It can't be undone. Your daily
