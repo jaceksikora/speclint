@@ -51,7 +51,6 @@ export function SaveStatus({ save, accountId }: { save: SaveOutcome; accountId: 
         <Button
           variant="outline"
           aria-disabled={retry.isPending}
-          className="aria-disabled:opacity-50"
           onClick={() => saveAgain(save.reviewId)}
         >
           {retry.isPending ? 'Saving…' : 'Try saving again'}

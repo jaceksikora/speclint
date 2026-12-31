@@ -82,14 +82,13 @@ export function DeleteReview({
         {/* While deleting, aria-disabled keeps the keyboard focus here, ready for another attempt. */}
         <div className="flex flex-wrap justify-end gap-2">
           <AlertDialogCancel asChild>
-            <Button variant="outline" aria-disabled={deleting} className="aria-disabled:opacity-50">
+            <Button variant="outline" aria-disabled={deleting}>
               Cancel
             </Button>
           </AlertDialogCancel>
           <Button
             variant="destructive"
             aria-disabled={deleting}
-            className="aria-disabled:opacity-50"
             onClick={confirm}
           >
             {deleting ? 'Deleting…' : 'Delete permanently'}

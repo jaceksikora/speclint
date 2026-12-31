@@ -108,7 +108,6 @@ export function ReviewForm({ accountId }: { accountId: number }) {
           size="lg"
           disabled={!validStory}
           aria-disabled={review.isPending}
-          className="aria-disabled:opacity-50"
         >
           {submitLabel(review.isPending, review.isError)}
         </Button>
