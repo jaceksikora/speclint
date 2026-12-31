@@ -1,22 +1,31 @@
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Navigate, Outlet } from 'react-router'
 
 import { Button } from '@/components/ui/button'
-import { type SessionContext, useCurrentUser } from '@/features/auth/session'
+import { type SessionContext, type SessionNotice, useCurrentUser } from '@/features/auth/session'
 
 interface SessionRouteProps {
   allow: 'signed-in' | 'signed-out'
+  session: SessionContext
+}
+
+/** The sign-in page explains the end of a session itself. */
+const NOTICES: Record<Exclude<SessionNotice, 'session-ended'>, string> = {
+  'review-refused':
+    'Your account has changed, so the review was not submitted. The previous text was cleared.',
+  'action-refused':
+    "Your account has changed, so the action was not completed. The previous user's data was cleared.",
+  'account-changed': "Your account has changed. The previous user's data was cleared.",
 }
 
 /** Shows its child routes only to the allowed visitors, and nothing private before the check ends. */
-export function SessionRoute({ allow }: SessionRouteProps) {
+export function SessionRoute({ allow, session }: SessionRouteProps) {
   const { data: user, isError, refetch } = useCurrentUser()
-  // Kept here, because the page itself is replaced when the user changes.
-  const [accountChanged, showAccountChanged] = useState(false)
+  const notice = allow === 'signed-in' ? session.notice : null
 
   if (user === undefined) {
     return withNotice(
-      accountChanged,
+      notice,
       <main className="mx-auto flex min-h-svh max-w-2xl flex-col items-start justify-center gap-4 p-6">
         {isError ? (
           <>
@@ -38,21 +47,16 @@ export function SessionRoute({ allow }: SessionRouteProps) {
   if (allow === 'signed-out' && user !== null) {
     return <Navigate to="/" replace />
   }
-  return withNotice(
-    accountChanged,
-    <Outlet context={{ showAccountChanged } satisfies SessionContext} />,
-  )
+  return withNotice(notice, <Outlet context={session} />)
 }
 
 /** The message keeps its place while the content below changes, so it is announced only once. */
-function withNotice(accountChanged: boolean, content: ReactNode) {
+function withNotice(notice: SessionNotice | null, content: ReactNode) {
   return (
     <>
-      {accountChanged && (
+      {notice && notice !== 'session-ended' && (
         <div role="alert" className="mx-auto max-w-3xl px-6 pt-6 text-sm">
-          <p className="rounded-lg border bg-muted/50 p-4">
-            Your account has changed, so the review was not submitted. The previous text was cleared.
-          </p>
+          <p className="rounded-lg border bg-muted/50 p-4">{NOTICES[notice]}</p>
         </div>
       )}
       {content}

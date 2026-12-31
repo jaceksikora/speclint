@@ -562,31 +562,31 @@ Check 3.10, in the local app with two Google accounts, A and B:
 
 #### Automated
 
-- [x] 3.1 The list shows only the user's own reviews, newest first, and is empty for a new user
-- [x] 3.2 An opened review matches the original result
-- [x] 3.3 Each valid status can be set, and the score, rule results, findings and versions stay identical
-- [x] 3.4 An unknown or missing status is refused, and the stored status doesn't change
-- [x] 3.5 A second user gets the same 404 as for an unknown review when opening or changing it, and nothing changes
-- [x] 3.6 Every saved review operation is refused when the account header is missing or belongs to another user
-- [x] 3.7 Every saved review operation needs sign-in, and every change needs a CSRF token
-- [x] 3.8 A review saved before sign-out is still there after signing in again
-- [x] 3.9 All backend checks pass: `.\mvnw.cmd verify` in `backend/`
+- [x] 3.1 The list shows only the user's own reviews, newest first, and is empty for a new user — 0834efa
+- [x] 3.2 An opened review matches the original result — 0834efa
+- [x] 3.3 Each valid status can be set, and the score, rule results, findings and versions stay identical — 0834efa
+- [x] 3.4 An unknown or missing status is refused, and the stored status doesn't change — 0834efa
+- [x] 3.5 A second user gets the same 404 as for an unknown review when opening or changing it, and nothing changes — 0834efa
+- [x] 3.6 Every saved review operation is refused when the account header is missing or belongs to another user — 0834efa
+- [x] 3.7 Every saved review operation needs sign-in, and every change needs a CSRF token — 0834efa
+- [x] 3.8 A review saved before sign-out is still there after signing in again — 0834efa
+- [x] 3.9 All backend checks pass: `.\mvnw.cmd verify` in `backend/` — 0834efa
 
 ### Phase 4: Review Screen and Session Cleanup
 
 #### Automated
 
-- [ ] 4.1 Saved, blocked and failed results show the right message, and only a failed one offers a save retry
-- [ ] 4.2 A double click on the retry sends one save request and no analysis request
-- [ ] 4.3 A result that couldn't be saved stays visible until the text is edited, then disappears, also when a late save answer arrives
-- [ ] 4.4 When the session ends, the text, result and cached data are gone and the message is shown
-- [ ] 4.5 The message doesn't appear on a first visit or after signing out
-- [ ] 4.6 When the regular user check finds another account, the previous account's cached data is removed and the new account's data stays
-- [ ] 4.7 A save retry refused because of an account change clears the page and shows the saved review message
-- [ ] 4.8 All existing tests on edits, failed reviews and account switches still pass
-- [ ] 4.9 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
-- [ ] 4.11 A save retry that fails with a server error or no connection keeps the result and the button
-- [ ] 4.12 When the regular user check finds another account, the account message is shown, and it disappears as described in item 3
+- [x] 4.1 Saved, blocked and failed results show the right message, and only a failed one offers a save retry
+- [x] 4.2 A double click on the retry sends one save request and no analysis request
+- [x] 4.3 A result that couldn't be saved stays visible until the text is edited, then disappears, also when a late save answer arrives
+- [x] 4.4 When the session ends, the text, result and cached data are gone and the message is shown
+- [x] 4.5 The message doesn't appear on a first visit or after signing out
+- [x] 4.6 When the regular user check finds another account, the previous account's cached data is removed and the new account's data stays
+- [x] 4.7 A save retry refused because of an account change clears the page and shows the saved review message
+- [x] 4.8 All existing tests on edits, failed reviews and account switches still pass
+- [x] 4.9 All frontend checks pass: `npm run lint`, `npm test` and `npm run build` in `frontend/`
+- [x] 4.11 A save retry that fails with a server error or no connection keeps the result and the button
+- [x] 4.12 When the regular user check finds another account, the account message is shown, and it disappears as described in item 3
 
 #### Manual
 

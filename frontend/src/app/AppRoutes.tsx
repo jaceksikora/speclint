@@ -1,18 +1,20 @@
 import { Route, Routes } from 'react-router'
 
 import { SessionRoute } from '@/features/auth/SessionRoute'
+import { useSession } from '@/features/auth/session'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SignInPage } from '@/pages/SignInPage'
 
 export function AppRoutes() {
+  const session = useSession()
+
   return (
     <Routes>
-      {/* Different keys, so a message for the signed-in user can't reach the sign-in page. */}
-      <Route element={<SessionRoute key="signed-in" allow="signed-in" />}>
+      <Route element={<SessionRoute allow="signed-in" session={session} />}>
         <Route index element={<HomePage />} />
       </Route>
-      <Route element={<SessionRoute key="signed-out" allow="signed-out" />}>
+      <Route element={<SessionRoute allow="signed-out" session={session} />}>
         <Route path="sign-in" element={<SignInPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

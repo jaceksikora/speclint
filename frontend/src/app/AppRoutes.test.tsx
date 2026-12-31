@@ -92,6 +92,8 @@ test('signing out sends the CSRF token, clears cached data and returns to sign-i
   expect(init?.method).toBe('POST')
   expect(new Headers(init?.headers).get('X-XSRF-TOKEN')).toBe('test-token')
   await waitFor(() => expect(queryClient.getQueryData(['private-data'])).toBeUndefined())
+  // The user asked for this, so nothing needs an explanation.
+  expect(screen.queryByRole('alert')).toBeNull()
 })
 
 test('keeps the user signed in and explains when signing out fails', async () => {
@@ -113,4 +115,18 @@ test('returns to sign-in when another tab has already signed the user out', asyn
   fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
 
   expect(await screen.findByRole('link', { name: 'Sign in with Google' })).toBeDefined()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('explains the end of a session after an earlier sign-out failed', async () => {
+  fetchMock.mockResolvedValueOnce(signedIn()).mockResolvedValueOnce(status(500))
+  fetchMock.mockResolvedValueOnce(signedIn()).mockResolvedValue(status(401))
+  const queryClient = renderAt('/')
+  fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+  expect((await screen.findByRole('alert')).textContent).toContain("couldn't sign you out")
+
+  void queryClient.invalidateQueries()
+
+  await screen.findByRole('link', { name: 'Sign in with Google' })
+  expect((await screen.findByRole('alert')).textContent).toContain('Your session has ended')
 })

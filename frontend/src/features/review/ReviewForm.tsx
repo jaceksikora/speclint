@@ -3,14 +3,16 @@ import { type FormEvent, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { isAccountChanged } from '@/features/auth/session'
 import { ReviewResult } from '@/features/review/ReviewResult'
-import { MAX_STORY_LENGTH, isAccountChanged, useReviewStory } from '@/features/review/review'
-import { ApiError } from '@/lib/api'
+import { SaveStatus } from '@/features/review/SaveStatus'
+import { MAX_STORY_LENGTH, useReviewStory } from '@/features/review/review'
+import { describeError } from '@/lib/api'
 
 export function ReviewForm({ accountId }: { accountId: number }) {
   // The only copy of the story outside the request itself.
   const [story, setStory] = useState('')
-  const review = useReviewStory()
+  const review = useReviewStory(accountId)
   const submitting = useRef(false)
 
   const tooLong = story.length > MAX_STORY_LENGTH
@@ -105,7 +107,12 @@ export function ReviewForm({ accountId }: { accountId: number }) {
         </p>
       </form>
 
-      {review.isSuccess && <ReviewResult review={review.data} />}
+      {review.isSuccess && (
+        <ReviewResult
+          review={review.data}
+          saveStatus={<SaveStatus save={review.data.save} accountId={accountId} />}
+        />
+      )}
     </div>
   )
 }
@@ -115,18 +122,6 @@ function submitLabel(isPending: boolean, isError: boolean) {
     return 'Reviewing…'
   }
   return isError ? 'Try again' : 'Review story'
-}
-
-function describeError(error: Error) {
-  if (!(error instanceof ApiError)) {
-    return "We couldn't reach SpecLint. Check your connection and try again."
-  }
-  const message = error.userMessage ?? 'Something went wrong. Please try again.'
-  if (!error.retryAt) {
-    return message
-  }
-  const time = error.retryAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-  return `${message} You can try again from ${time}, your local time.`
 }
 
 function formatCount(count: number) {

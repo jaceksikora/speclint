@@ -3,11 +3,15 @@ import { useEffect, useRef } from 'react'
 
 import {
   CURRENT_USER_KEY,
-  type CurrentUser,
+  displayedUser,
+  isAccountChanged,
+  isSessionProblem,
   switchUser,
+  useAccountRequest,
   useSessionContext,
+  userKey,
 } from '@/features/auth/session'
-import { ApiError, apiFetch } from '@/lib/api'
+import { apiFetch } from '@/lib/api'
 
 export const MAX_STORY_LENGTH = 5000
 
@@ -39,24 +43,31 @@ export interface Review {
   rules: RuleResult[]
 }
 
+export type BlockReason = 'COPIED_TEXT' | 'PERSONAL_DATA'
+
+export type SaveOutcome =
+  | { state: 'SAVED'; reviewId: string }
+  | { state: 'BLOCKED'; reason: BlockReason }
+  | { state: 'FAILED'; reviewId: string }
+
+/** A new result, which is shown whether or not it was saved. */
+export interface CompletedReview extends Review {
+  save: SaveOutcome
+}
+
 interface Submission {
   story: string
   /** The account that the page displays. The backend refuses the review if another one is signed in. */
   accountId: number
 }
 
-export function isAccountChanged(error: Error | null) {
-  return error instanceof ApiError && error.code === 'ACCOUNT_CHANGED'
-}
-
 /** Numbers the submissions, so an old refusal can tell that a newer review has started. */
 let latestSubmission = 0
 
 /** Each call costs money, so only a click may start one. */
-export function useReviewStory() {
+export function useReviewStory(accountId: number) {
   const queryClient = useQueryClient()
-  const { showAccountChanged } = useSessionContext()
-  const displayedAccount = () => queryClient.getQueryData<CurrentUser | null>(CURRENT_USER_KEY)?.accountId
+  const { showNotice } = useSessionContext()
   // False once the page has replaced the form that uses this hook.
   const formShown = useRef(true)
   useEffect(() => {
@@ -67,6 +78,7 @@ export function useReviewStory() {
   }, [])
 
   return useMutation({
+    mutationKey: userKey(accountId, 'review'),
     mutationFn: reviewStory,
     retry: false,
     // Otherwise a story submitted offline would wait and be sent on reconnection.
@@ -74,15 +86,15 @@ export function useReviewStory() {
     // Forget the story as soon as the page closes.
     gcTime: 0,
     onMutate: () => {
-      showAccountChanged(false)
+      showNotice(null)
       latestSubmission += 1
       return latestSubmission
     },
-    onError: async (error, { accountId }, submission) => {
+    onError: async (error, _submitted, submission) => {
       const explainAccountChange = () => {
         // Beside a newer review, the message would seem to be about that one.
         if (submission === latestSubmission) {
-          showAccountChanged(true)
+          showNotice('review-refused')
         }
       }
       if (isAccountChanged(error)) {
@@ -93,11 +105,10 @@ export function useReviewStory() {
         explainAccountChange()
         return
       }
-      // The session may have ended. Checking the user again then leads to sign-in.
-      if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+      if (isSessionProblem(error)) {
         await queryClient.invalidateQueries({ queryKey: CURRENT_USER_KEY })
-        const current = displayedAccount()
-        if (current !== undefined && current !== accountId) {
+        const user = displayedUser(queryClient)
+        if (user && user.accountId !== accountId) {
           explainAccountChange()
         }
       }
@@ -105,11 +116,24 @@ export function useReviewStory() {
   })
 }
 
-async function reviewStory({ story, accountId }: Submission): Promise<Review> {
+/** Saves a finished result that couldn't be saved before. Never starts another analysis. */
+export function useSaveRetry(accountId: number) {
+  const request = useAccountRequest(accountId)
+  return useMutation({
+    mutationKey: userKey(accountId, 'save'),
+    mutationFn: (reviewId: string) => request(`/api/reviews/${reviewId}/save`, { method: 'POST' }),
+    retry: false,
+    // Otherwise an attempt made offline would wait instead of showing an error.
+    networkMode: 'always',
+    gcTime: 0,
+  })
+}
+
+async function reviewStory({ story, accountId }: Submission): Promise<CompletedReview> {
   const response = await apiFetch('/api/analyses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ story, expectedAccountId: accountId }),
   })
-  return (await response.json()) as Review
+  return (await response.json()) as CompletedReview
 }

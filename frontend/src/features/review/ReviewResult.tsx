@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -18,16 +20,14 @@ const STATUS_LABELS: Record<RuleStatus, string> = {
 }
 
 /** AI text is always rendered as plain text, never as HTML. */
-export function ReviewResult({ review }: { review: Review }) {
+export function ReviewResult({ review, saveStatus }: { review: Review; saveStatus?: ReactNode }) {
   return (
     <section aria-labelledby="result-heading" className="flex flex-col gap-8 border-t pt-8">
       <div className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <h2 id="result-heading" className="text-xl font-semibold tracking-tight">
-            Review result
-          </h2>
-          <Badge variant="outline">Not saved</Badge>
-        </div>
+        <h2 id="result-heading" className="text-xl font-semibold tracking-tight">
+          Review result
+        </h2>
+        {saveStatus}
         <dl className="flex flex-wrap gap-x-10 gap-y-4">
           <Metric label="Score" value={`${review.score} / 100`} />
           <Metric label="Total findings" value={review.totalFindings} />
@@ -35,7 +35,7 @@ export function ReviewResult({ review }: { review: Review }) {
         </dl>
         <p className="text-sm text-muted-foreground">
           A score of 100 only means that no violations were detected. It doesn't certify that a story
-          is ready. This result disappears when you edit the story, or leave or reload the page.
+          is ready.
         </p>
       </div>
 

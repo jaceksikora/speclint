@@ -21,6 +21,19 @@ export class ApiError extends Error {
   }
 }
 
+/** Explains any failed request to the user. */
+export function describeError(error: Error) {
+  if (!(error instanceof ApiError)) {
+    return "We couldn't reach SpecLint. Check your connection and try again."
+  }
+  const message = error.userMessage ?? 'Something went wrong. Please try again.'
+  if (!error.retryAt) {
+    return message
+  }
+  const time = error.retryAt.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+  return `${message} You can try again from ${time}, your local time.`
+}
+
 /** Calls the backend and throws ApiError for any unsuccessful response. */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
