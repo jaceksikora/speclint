@@ -365,31 +365,31 @@ No data or configuration changes. Reverting the commits restores the old look.
 
 #### Automated
 
-- [x] 1.1 18 "before" screenshots exist, taken before any frontend file changed
-- [x] 1.2 Existing frontend tests pass without edits: `npm test`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Build passes: `npm run build`
+- [x] 1.1 18 "before" screenshots exist, taken before any frontend file changed — 87feb5c
+- [x] 1.2 Existing frontend tests pass without edits: `npm test` — 87feb5c
+- [x] 1.3 Lint passes: `npm run lint` — 87feb5c
+- [x] 1.4 Build passes: `npm run build` — 87feb5c
 
 #### Manual
 
-- [x] 1.5 "Before" screenshots show the correct states and only synthetic data
-- [x] 1.6 White surfaces, indigo buttons and focus rings look right on the form, the opened review and the delete dialog
+- [x] 1.5 "Before" screenshots show the correct states and only synthetic data — 87feb5c
+- [x] 1.6 White surfaces, indigo buttons and focus rings look right on the form, the opened review and the delete dialog — 87feb5c
 
 ### Phase 2: Result
 
 #### Automated
 
-- [ ] 2.1 Existing frontend tests pass without edits: `npm test`
-- [ ] 2.2 Lint passes: `npm run lint`
-- [ ] 2.3 Build passes: `npm run build`
-- [ ] 2.4 At 390 px, the breakdown table fits its container with all five columns visible
+- [x] 2.1 Existing frontend tests pass without edits: `npm test`
+- [x] 2.2 Lint passes: `npm run lint`
+- [x] 2.3 Build passes: `npm run build`
+- [x] 2.4 At 390 px, the breakdown table fits its container with all five columns visible
 
 #### Manual
 
-- [ ] 2.5 The score is the first thing noticed, and the three severities are easy to tell apart, also in greyscale
-- [ ] 2.6 "Not saved" stands out from "Saved", and retrying a failed save still works
-- [ ] 2.7 Opening Saved reviews and returning keeps the result, as the new wording says
-- [ ] 2.8 The opened review looks right with the new result layout
+- [x] 2.5 The score is the first thing noticed, and the three severities are easy to tell apart, also in greyscale
+- [x] 2.6 "Not saved" stands out from "Saved", and retrying a failed save still works
+- [x] 2.7 Opening Saved reviews and returning keeps the result, as the new wording says
+- [x] 2.8 The opened review looks right with the new result layout
 
 ### Phase 3: Form, states and page shell
 

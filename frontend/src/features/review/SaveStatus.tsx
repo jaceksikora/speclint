@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 
+import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useSessionContext } from '@/features/auth/session'
@@ -36,32 +37,34 @@ export function SaveStatus({ save, accountId }: { save: SaveOutcome; accountId: 
   }
 
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg border p-4 text-sm">
-      <div role="status" className="flex flex-col items-start gap-2">
-        <Badge variant="outline">{saved ? 'Saved' : 'Not saved'}</Badge>
-        <p>{describeSave(save, saved, expired)}</p>
-      </div>
-      {retry.isError && !expired && (
-        <p role="alert" className="text-destructive">
-          {describeError(retry.error)}
+    <Alert variant={saved ? 'success' : 'warning'}>
+      <div className="flex flex-col items-start gap-3">
+        <div role="status" className="flex flex-col items-start gap-2">
+          <Badge variant={saved ? 'success' : 'warning'}>{saved ? 'Saved' : 'Not saved'}</Badge>
+          <p className="text-foreground">{describeSave(save, saved, expired)}</p>
+        </div>
+        {retry.isError && !expired && (
+          <p role="alert" className="text-destructive">
+            {describeError(retry.error)}
+          </p>
+        )}
+        {save.state === 'FAILED' && !saved && !expired && (
+          // While saving, aria-disabled keeps the keyboard focus here, ready for another attempt.
+          <Button
+            variant="outline"
+            className="text-foreground"
+            aria-disabled={retry.isPending}
+            onClick={() => saveAgain(save.reviewId)}
+          >
+            {retry.isPending ? 'Saving…' : 'Try saving again'}
+          </Button>
+        )}
+        <p className="text-muted-foreground">
+          This result stays here until you edit the story, run a new review, sign out, or reload or
+          close the page.{saved && ' The saved review stays in your account.'}
         </p>
-      )}
-      {save.state === 'FAILED' && !saved && !expired && (
-        // While saving, aria-disabled keeps the keyboard focus here, ready for another attempt.
-        <Button
-          variant="outline"
-          aria-disabled={retry.isPending}
-          onClick={() => saveAgain(save.reviewId)}
-        >
-          {retry.isPending ? 'Saving…' : 'Try saving again'}
-        </Button>
-      )}
-      <p className="text-muted-foreground">
-        {saved
-          ? 'The result disappears from this page when you edit the story, or leave or reload the page. The saved review stays in your account.'
-          : 'This result disappears when you edit the story, or leave or reload the page.'}
-      </p>
-    </div>
+      </div>
+    </Alert>
   )
 }
 
