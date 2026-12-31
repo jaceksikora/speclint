@@ -395,31 +395,31 @@ No data or configuration changes. Reverting the commits restores the old look.
 
 #### Automated
 
-- [x] 3.1 Existing frontend tests pass without edits: `npm test`
-- [x] 3.2 Lint passes: `npm run lint`
-- [x] 3.3 Build passes: `npm run build`
-- [x] 3.4 Views contain no hex or `oklch` colors, palette classes or arbitrary values: checked with a search of `src/features` and `src/pages`
+- [x] 3.1 Existing frontend tests pass without edits: `npm test` — 0e2f724
+- [x] 3.2 Lint passes: `npm run lint` — 0e2f724
+- [x] 3.3 Build passes: `npm run build` — 0e2f724
+- [x] 3.4 Views contain no hex or `oklch` colors, palette classes or arbitrary values: checked with a search of `src/features` and `src/pages` — 0e2f724
 
 #### Manual
 
-- [x] 3.5 The empty form shows its heading, notice, text box and button without scrolling at 1280×800
-- [x] 3.6 Running and error states are obvious at both widths, and the spinner doesn't turn with reduced motion enabled
-- [x] 3.7 Keyboard focus is visible on links, buttons, the status select and the text box, including when the text is too long
-- [x] 3.8 Focus stays on the submit button during a review and after an error
+- [x] 3.5 The empty form shows its heading, notice, text box and button without scrolling at 1280×800 — 0e2f724
+- [x] 3.6 Running and error states are obvious at both widths, and the spinner doesn't turn with reduced motion enabled — 0e2f724
+- [x] 3.7 Keyboard focus is visible on links, buttons, the status select and the text box, including when the text is too long — 0e2f724
+- [x] 3.8 Focus stays on the submit button during a review and after an error — 0e2f724
 
 ### Phase 4: Visual verification
 
 #### Automated
 
-- [ ] 4.1 18 "after" screenshots exist, with the same names as the "before" set
-- [ ] 4.2 The screenshot script reports no unexpected request, console error or cut-off breakdown table
-- [ ] 4.3 Measured contrast is at least 4.5:1 for text and 3:1 for control borders and focus indicators
-- [ ] 4.4 Existing frontend tests, lint and build pass: `npm test`, `npm run lint`, `npm run build`
-- [ ] 4.5 `git diff 57db67d` shows no change to `backend/`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/lib/api.ts` or existing test files
+- [x] 4.1 18 "after" screenshots exist, with the same names as the "before" set
+- [x] 4.2 The screenshot script reports no unexpected request, console error or cut-off breakdown table
+- [x] 4.3 Measured contrast is at least 4.5:1 for text and 3:1 for control borders and focus indicators
+- [x] 4.4 Existing frontend tests, lint and build pass: `npm test`, `npm run lint`, `npm run build`
+- [x] 4.5 `git diff 57db67d` shows no change to `backend/`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/lib/api.ts` or existing test files
 
 #### Manual
 
-- [ ] 4.6 New review looks consistent and professional in all six states at both widths
-- [ ] 4.7 The opened review, delete dialog and sign-in page look right at both widths
-- [ ] 4.8 The Saved reviews list still looks right with the shared table and heading styles
-- [ ] 4.9 At 200% browser zoom, no content is lost or overlapping
+- [x] 4.6 New review looks consistent and professional in all six states at both widths
+- [x] 4.7 The opened review, delete dialog and sign-in page look right at both widths
+- [x] 4.8 The Saved reviews list still looks right with the shared table and heading styles
+- [x] 4.9 At 200% browser zoom, no content is lost or overlapping
