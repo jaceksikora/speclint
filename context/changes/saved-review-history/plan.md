@@ -512,7 +512,7 @@ Check 3.10, in the local app with two Google accounts, A and B:
 ## Migration Notes
 
 - V4 only adds tables. The previous version of the app still works with them, so a rollback needs no database change.
-- Take a database backup before deploying, as `infrastructure.md` requires.
+- `infrastructure.md` asks for a database backup before each migration. The user decided on 2026-12-31 to skip it for V4. See `deployment-plan.md`.
 - Reviews made before this change were never stored and can't be recovered.
 
 ## References
