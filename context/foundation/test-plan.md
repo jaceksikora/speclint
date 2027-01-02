@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-12-31
+> Last updated: 2027-01-02
 
 ## 1. Strategy
 
@@ -149,14 +149,16 @@ From the Phase 1 research of 2026-12-30 (`research.md` in the archived Phase 1 c
 
 ## 4. Stack
 
-The base is small in files but dense in tests. All tests passed locally on both dates. The baseline is the state after Phase 1, before S-03 and S-07.
+The base is small in files but dense in tests. All tests passed locally on each date. The baseline is the state after Phase 1, before S-03 and S-07. The latest column adds the visual identity change.
 
-| Part | Test files, 2026-12-30 (baseline) | Tests, 2026-12-30 (baseline) | Test files, 2026-12-31 | Tests, 2026-12-31 |
-|---|---|---|---|---|
-| Backend | 9 | 158 | 13 | 287 |
-| Frontend | 2 | 47 | 3 | 105 |
-| E2E | 0 | 0 | 0 | 0 |
-| Total | 11 | 205 | 16 | 392 |
+Each cell shows test files / tests.
+
+| Part | 2026-12-30 (baseline) | 2026-12-31 | 2027-01-02 |
+|---|---|---|---|
+| Backend | 9 / 158 | 13 / 287 | 13 / 287 |
+| Frontend | 2 / 47 | 3 / 105 | 4 / 109 |
+| E2E | 0 / 0 | 0 / 0 | 0 / 0 |
+| Total | 11 / 205 | 16 / 392 | 17 / 396 |
 
 | Layer | Tool | Version | Notes |
 |---|---|---|---|
@@ -216,7 +218,7 @@ Use this for anything the review screen shows or hides after an edit, a late ans
 ### 6.2 Adding an e2e journey
 
 - TBD — see §3 Phase 4 for a full review with isolated sign-in and a fake AI provider.
-- **Starting point:** `simulated-accounts/README.md` in change `saved-review-history` runs the real app with a local sign-in server and a fake AI, without production code changes. It is not part of the test suite.
+- **Starting point:** `context/archive/2026-12-31-saved-review-history/simulated-accounts/README.md` runs the real app with a local sign-in server and a fake AI, without production code changes. It is not part of the test suite.
 
 ### 6.3 Running the 512 MB release check
 
@@ -272,7 +274,7 @@ Exclusions agreed with the user (Phase 2 interview, Q5).
 ## 8. Freshness Ledger
 
 - Strategy (§1–§5) last reviewed: 2026-12-30
-- Test counts last verified: 2026-12-31
+- Test counts last verified: 2027-01-02
 - Stack versions last verified: 2026-12-30
 - AI-native tool references last verified: 2026-12-30
 

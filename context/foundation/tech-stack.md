@@ -47,6 +47,12 @@ This section goes beyond the standard hand-off format, which can name only one s
 | Hosting plan | Start on Railway Free if resource limits permit; monitor actual usage before upgrading |
 | Deferred until after the MVP | REST Assured, Jupyter, Matplotlib, React Hook Form, Zod |
 
+**Implementation status, 2027-01-02:** the table records decisions, and some are not built yet.
+
+- **In use:** everything in the table except the items below. Database access uses Spring's `JdbcClient`, not JPA entities, and input is checked in the service instead of with Bean Validation annotations.
+- **Not built yet:** Playwright tests (Phase 4 in `test-plan.md`) and the Python evaluation module (roadmap item S-05).
+- **Hosting:** the app runs on Railway's Trial plan. See `infrastructure.md`.
+
 **Implementation constraints:**
 
 - Domain logic, scoring, rule definitions and validation stay independent of the AI provider and web controllers.
@@ -54,4 +60,4 @@ This section goes beyond the standard hand-off format, which can name only one s
 - Docker and Testcontainers compatibility is verified before feature work.
 - Privacy, authorization and AI evaluation tests are preserved.
 
-**First deployment milestone, 3 January 2027:** a user can sign in, paste a story and receive an AI-generated review with a deterministic quality score.
+**First deployment milestone, 3 January 2027:** a user can sign in, paste a story and receive an AI-generated review with a deterministic quality score. Reached on 2026-12-30 with roadmap item S-02.

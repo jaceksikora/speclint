@@ -10,6 +10,16 @@ tech_stack:
   runtime: JVM in a Docker container, PostgreSQL
 ---
 
+## Current State
+
+Added 2027-01-02. The sections below are the research of 2026-12-29, kept as the record of the decision. Only the risk register is updated.
+
+- **Running:** the app and a private PostgreSQL 18 on Railway, at <https://speclint-production.up.railway.app>. On 2027-01-02, `/` returned 200 and `/api/reviews` returned 401 without sign-in.
+- **Deployment:** a push to `main` runs `.github/workflows/ci.yml`. Railway waits for CI, then builds the Dockerfile. The health check path is `/`.
+- **Last recorded deployment check:** `fb1211f` with migration V4, on 2026-12-31. See `context/archive/2026-12-31-saved-review-history/deployment-plan.md`.
+- **Plan:** Railway Trial. The 30 days end around 28 January 2027 if they started with the first deployment on 2026-12-29. Check the exact date in Railway.
+- **Setup and variables:** the README has the current list. "Getting Started" below was written before Google sign-in and the Claude API were added.
+
 ## Recommendation
 
 **Deploy on Railway.**
@@ -111,16 +121,16 @@ Upgrading to the $5 plan would have solved most of this, but nobody had decided 
 | Risk | Source | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
 | **Open:** app runs out of memory at 0.5 GB | Devil's advocate | H | H | Measured on 2026-12-30: 462-473 MB after two production reviews, but with a 1 GB limit. With a 512 MB limit, only the start was tested. **Before the trial ends**, run the image with a 512 MB limit and do several reviews in a row. Lower `MaxRAMPercentage` if needed. Fallback: Hobby. |
-| Connection pool prevents sleep and uses up the credit | Devil's advocate | H | M | Let the pool release idle connections (`minimum-idle: 0` with a short `idle-timeout`), then confirm in Railway that both services sleep. |
-| Trial credit runs out before 10 January | Pre-mortem | M | H | Check usage daily during the trial. Upgrade to Hobby if less than $2 remains before submission. |
+| **Open:** connection pool prevents sleep and uses up the credit | Devil's advocate | H | M | Not configured yet (2027-01-02). Let the pool release idle connections (`minimum-idle: 0` with a short `idle-timeout`), then confirm in Railway that both services sleep. |
+| **Open:** trial credit runs out before or during the certification review | Pre-mortem | M | H | Check usage daily during the trial. Upgrade to Hobby if less than $2 remains before submission. Projects due on 10 January 2027 are reviewed for up to two weeks, so the app should stay up until about 24 January. |
 | Free deployments blocked during the day | Research finding | M | H | Deploy the skeleton early to find out. Do not leave a deployment for the last day. Fallback: Hobby. |
-| Account not verified, outbound calls restricted | Unknown unknowns | M | H | Connect GitHub at sign-up and check the trial type before building on it. |
+| **Resolved 2026-12-30:** account not verified, outbound calls restricted | Unknown unknowns | M | H | The account is verified, and calls to Google and Anthropic work. |
 | Data loss after a faulty migration | Pre-mortem | L | H | Take a `pg_dump` before each migration. Railway's own backups aren't available on the current plan (checked 2026-12-31). Skipped for V4 by user decision. Test migrations with Testcontainers. |
 | Slow or failed first request after sleep | Unknown unknowns | H | M | Open the app a few minutes before a demo. Measure the 30-second analysis target on an awake app. |
-| Google sign-in redirects to `http://` | Unknown unknowns | M | M | Set `server.request.header.forwarded.strategy` and test sign-in on the deployed address. |
+| **Resolved 2026-12-30:** Google sign-in redirects to `http://` | Unknown unknowns | M | M | `server.request.header.forwarded.strategy` is set, and sign-in works on the deployed address. |
 | Health checks keep the app awake | Research finding | L | M | Railway repeats health checks after deployment; their effect on sleep was not verified. Check it during the first deployment. |
 | **Open:** secrets can be read back from Railway | S-02 release review | L | H | `ANTHROPIC_API_KEY` isn't sealed, so anyone with access to the Railway project can read it. Seal it in the dashboard, then check `GOOGLE_CLIENT_SECRET` too. |
-| Short outage during each deployment | Deployment of `32315f8` | H | M | No health check was set on Railway, although the F-01 plan required `/`. Railway sent traffic to the new version before it was ready, and two requests returned 502. The path is `/` since 2026-12-31. Confirmed with the deployment of `fb1211f`: 91 of 91 requests returned 200. |
+| **Resolved 2026-12-31:** short outage during each deployment | Deployment of `32315f8` | H | M | No health check was set on Railway, although the F-01 plan required `/`. Railway sent traffic to the new version before it was ready, and two requests returned 502. The path is `/` since 2026-12-31. Confirmed with the deployment of `fb1211f`: 91 of 91 requests returned 200. |
 | Prices or limits change | Research finding | M | L | Check the plan page again before the trial ends. |
 
 **Upgrade rule:** move to Hobby ($5 minimum) if the app fails at 0.5 GB, a deployment is blocked close to a deadline, or credit will not last until submission.

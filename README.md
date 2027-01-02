@@ -13,6 +13,40 @@ fixed quality rules, and SpecLint calculates the score itself with fixed, versio
 | [Tech stack](context/foundation/tech-stack.md) | Technology decisions |
 | [Infrastructure](context/foundation/infrastructure.md) | Hosting decision and its risks |
 | [AGENTS.md](AGENTS.md) | Engineering rules for AI agents and people |
+| [Archived changes](context/archive/) | Plans, research, reviews and verification of completed work |
+
+## Problem and users
+
+Business Analysts have no standardized, measurable way to check a user story while writing it. Missing
+validation rules and negative scenarios then surface later, in refinement, implementation or testing, and cause
+repeated clarification rounds.
+
+SpecLint is for **Business Analysts** who want to check a story before refinement. Product Owners, QA Engineers
+and Software Developers are secondary users.
+
+## How it works
+
+1. Sign in with a Google account.
+2. Read the privacy notice and paste an English user story.
+3. Start the review. Claude evaluates the story against the 10 rules.
+4. SpecLint validates the answer, calculates the score and shows the findings, each with a recommendation.
+5. The review is saved without the story, if it passes the privacy check.
+6. Reopen the review later, set its status or delete it.
+
+To check an improved story, start a new review. Comparing versions within one review is planned.
+
+### AI analysis and scoring
+
+The AI decides only whether each rule is passed, failed or not applicable, and writes the findings. An answer
+is rejected without a score unless it has exactly one valid result for each rule. The same rule results
+always give the same score:
+
+- The score starts at 100. Each failed rule costs its points once, however many findings it has.
+- High severity costs 15 points, medium 10 and low 5. If all 10 rules fail, the score is 0.
+- Severities and points are fixed in the code, never taken from the AI.
+- Each saved review records the model, prompt, rule set and scoring versions.
+
+The AI's own results can differ between runs, so the same story can get a different score.
 
 ## Scope
 
@@ -28,6 +62,8 @@ fixed quality rules, and SpecLint calculates the score itself with fixed, versio
 
 ### Planned, not built yet
 
+These are PRD requirements that the current version doesn't meet.
+
 | Feature | PRD | Roadmap |
 |---|---|---|
 | Submit a revised story in the same review and compare the versions | FR-009, FR-010 | S-04 |
@@ -40,10 +76,21 @@ fixed quality rules, and SpecLint calculates the score itself with fixed, versio
 - The rule definitions are still a draft, and the AI's accuracy hasn't been measured. A score of 100 means
   only that no violations were found.
 - There are no automated browser tests of a complete user journey yet.
-- Some manual checks have no recorded result, such as switching between two real Google accounts. Reliable
-  operation with 512 MB of memory isn't proven either. Both are in the roadmap's
-  [open questions](context/foundation/roadmap.md#open-roadmap-questions).
+- The privacy check finds copied text, email addresses and phone numbers. It can't recognize paraphrased
+  confidential details.
+- Sessions are kept in memory, so a restart or deployment signs everyone out.
+- Reliable operation with 512 MB of memory isn't proven.
+
+Risks accepted for the MVP:
+
 - The production database has no automatic backups.
+- Switching between two real Google accounts hasn't been tested, only between two simulated users.
+- Some manual checks of the visual design were skipped, such as the phone header and keyboard use. Scripts covered
+  part of them. Only Chrome was checked, without a screen reader. See the
+  [results](context/archive/2026-12-31-visual-identity/visual-check/README.md#manual-results-2-january-2027).
+
+Open checks are in the roadmap's [open questions](context/foundation/roadmap.md#open-roadmap-questions), and hosting
+risks in the [risk register](context/foundation/infrastructure.md#risk-register).
 
 ## How CRUD works
 
@@ -144,6 +191,8 @@ docker run --rm speclint-lint npm run lint
 Tests follow the risks in the [test plan](context/foundation/test-plan.md), not a coverage target. Each risk
 is tested at the cheapest level that gives a reliable answer.
 
+All 396 tests passed locally on 2 January 2027: 287 backend tests in 13 files and 109 frontend tests in 4 files.
+
 | Risk | Main tests |
 |---|---|
 | The screen shows a result for different text or another account (#7) | `ReviewForm.test.tsx`, which checks what the user sees |
@@ -151,8 +200,7 @@ is tested at the cheapest level that gives a reliable answer.
 | Story text or personal data is stored (#3) | `PrivacyCheckTests` and `ReviewTests` |
 | A failed save, deletion or migration damages saved data (#6) | `ReviewStoreTests` and `DatabaseMigrationTests` |
 
-Google and Claude are simulated, so tests are free and repeatable. CI runs all tests, the lint, the type
-check and the image build on every pull request and every push to `main`.
+Google and Claude are simulated, so tests are free and repeatable.
 
 Three things aren't covered yet: complete journeys in a real browser (#5), and the accuracy (#1) and
 repeatability (#2) of the AI's findings. The test plan shows what remains for each risk.
@@ -191,7 +239,17 @@ docker run --rm -p 8080:8080 --env-file .env -e DB_HOST=host.docker.internal spe
 Google sign-in doesn't work in this local container, because only the port 5173 address is registered
 with Google. Use the development setup to test sign-in.
 
-## Deployment
+## CI/CD and deployment
+
+[GitHub Actions](.github/workflows/ci.yml) runs three jobs on every pull request and every push to `main`:
+
+| Job | Checks |
+|---|---|
+| `backend` | All backend tests, with a real PostgreSQL, and the JAR build |
+| `frontend` | Lint, tests, type check and build |
+| `image` | Production Docker image build |
+
+Railway deploys `main` by itself after all jobs pass. GitHub Actions has no deployment step or production secrets.
 
 The app runs on Railway at <https://speclint-production.up.railway.app>, next to a private PostgreSQL
 service. Platform details are in [`infrastructure.md`](context/foundation/infrastructure.md).

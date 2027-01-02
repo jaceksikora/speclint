@@ -3,7 +3,7 @@ project: "SpecLint"
 version: 1
 status: draft
 created: 2026-12-30
-updated: 2026-12-31
+updated: 2027-01-02
 prd_version: 1
 main_goal: speed
 top_blocker: decisions
@@ -50,6 +50,19 @@ Business Analysts lack a standardized, measurable way to check a user story whil
 | S-06 | dismiss-findings | dismiss a false alarm and reopen it | S-04 | FR-008, US-01 | proposed |
 | S-07 | delete-saved-review | permanently delete a saved review | S-03 | FR-013 | done |
 | S-08 | clarification-questions | see questions to clarify with the Product Owner | S-02 | FR-006 | proposed |
+
+**Status on 2027-01-02:** 5 of 9 items are done. The MVP covers sign-in, a scored review and managing saved reviews. S-04, S-05, S-06 and S-08 are not built, so the milestone stays open.
+
+### Supporting changes
+
+These completed changes have no roadmap ID, because they add no new user outcome. All are archived.
+
+| Change ID | Result | Archive |
+| --- | --- | --- |
+| testing-critical-journeys-and-screen-state | Test plan Phase 1: a visible result always matches the current text and account | `context/archive/2026-12-30-testing-critical-journeys-and-screen-state/` |
+| new-review-ui-polish | Clearer review form, states and result | `context/archive/2026-12-31-new-review-ui-polish/` |
+| visual-identity | Dark violet design on all four screens, which replaced the look of the previous change | `context/archive/2026-12-31-visual-identity/` |
+| flaky-sign-out-test | Stable sign-out test, with no change to the application | `context/archive/2026-12-31-flaky-sign-out-test/` |
 
 ## Streams
 
@@ -209,7 +222,7 @@ Foundations below assume these are present and do NOT re-scaffold them.
 
 ## Backlog Handoff
 
-Updated 2026-12-31. "done" means that the change is complete and archived.
+Updated 2027-01-02. "done" means that the change is complete and archived.
 
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes |
 | --- | --- | --- | --- | --- |
@@ -241,6 +254,7 @@ Updated 2026-12-31. "done" means that the change is complete and archived.
    - After signing out, Back shows no story or result.
    - Cancelling at Google returns to the sign-in page with a message (S-01, step 3.6).
    - A Google account that isn't on the test user list can sign in, as Google's documentation says. Then decide whether to publish the Google app or limit who can sign in (S-01, step 3.8).
+   - Visual identity: seven manual checks were skipped or only partly confirmed, such as the phone header, keyboard use and 200% zoom. The user accepted the risk on 2027-01-02, and scripts covered part of them. See `context/archive/2026-12-31-visual-identity/visual-check/README.md`.
 
 ## Parked
 
