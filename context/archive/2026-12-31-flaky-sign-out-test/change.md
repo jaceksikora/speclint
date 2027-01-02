@@ -1,10 +1,10 @@
 ---
 change_id: flaky-sign-out-test
 title: Fix the unstable sign-out test for unsaved story text
-status: implemented
+status: archived
 created: 2026-12-31
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T13:57:04Z
 ---
 
 ## Notes
