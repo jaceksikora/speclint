@@ -494,6 +494,17 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 - Previous visual change: `context/changes/new-review-ui-polish/plan.md`
 - [Google's button guidelines](https://developers.google.com/identity/branding-guidelines), read on 2026-12-31
 
+## Manual Verification Results
+
+Recorded on 2027-01-02. The user tested with the real frontend, backend and PostgreSQL, and with simulated Google sign-in and AI. The user accepted the MVP and the visual identity. Checks that did not pass stay unchecked below.
+
+- **Passed:** 2.5, 2.7, 3.6, 3.7, 3.9, 4.5 and 5.8.
+- **Partially verified:** 4.6. Changing the status worked, but the clarity of its messages was not confirmed.
+- **Skipped, residual risk accepted:** 4.7. Deletion worked, but the keyboard path and the focus afterwards were not checked by hand.
+- **Skipped, residual risk accepted:** 2.6, 2.8, 3.8, 5.9 and 5.10.
+
+Details and the automated evidence are in `visual-check/README.md`.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.
@@ -524,9 +535,9 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Manual
 
-- [ ] 2.5 Sign-in at 1536 × 1024 closely matches `01-sign-in.png`, and the header matches the other three mockups
+- [x] 2.5 Sign-in at 1536 × 1024 closely matches `01-sign-in.png`, and the header matches the other three mockups
 - [ ] 2.6 The two-row header works at 390, 375 and 360 px, also with a long email
-- [ ] 2.7 The Google button follows Google's published rules
+- [x] 2.7 The Google button follows Google's published rules
 - [ ] 2.8 Tab moves through the header in a logical order, and the focus ring is always visible
 
 ### Phase 3: New review and result
@@ -541,10 +552,10 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Manual
 
-- [ ] 3.6 New review at 1536 × 1024 closely matches `02-new-review.png`
-- [ ] 3.7 The score is the first thing noticed, and scores 0 and 100 look right
+- [x] 3.6 New review at 1536 × 1024 closely matches `02-new-review.png`
+- [x] 3.7 The score is the first thing noticed, and scores 0 and 100 look right
 - [ ] 3.8 High, Medium and Low are clear from their text labels, also in greyscale
-- [ ] 3.9 Running, error, saved and not-saved states are easy to tell apart, and retrying a failed save works
+- [x] 3.9 Running, error, saved and not-saved states are easy to tell apart, and retrying a failed save works
 
 ### Phase 4: Saved reviews
 
@@ -557,7 +568,7 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Manual
 
-- [ ] 4.5 The list and the opened review at 1536 × 1024 closely match `03-saved-reviews.png` and `04-review-detail.png`
+- [x] 4.5 The list and the opened review at 1536 × 1024 closely match `03-saved-reviews.png` and `04-review-detail.png`
 - [ ] 4.6 Changing the status shows its saving and saved messages clearly
 - [ ] 4.7 Deleting a review with the keyboard works, and focus moves to the list heading
 
@@ -575,6 +586,6 @@ No data changes. The change can be undone by reverting its commits. Browsers may
 
 #### Manual
 
-- [ ] 5.8 All four screens are accepted against the mockups
+- [x] 5.8 All four screens are accepted against the mockups
 - [ ] 5.9 Keyboard, 200% zoom and reduced motion checks pass on all screens
 - [ ] 5.10 The README states the results and remaining gaps correctly

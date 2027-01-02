@@ -29,7 +29,7 @@ Images are written to the given folder. Add state names to take only those, for 
 - A breakdown table that doesn't show all five columns at 360 px or wider.
 - An empty form whose button is below the fold at 1280 × 800, or a sign-in button below the fold at 390 × 844.
 
-## Results, 31 December 2026
+## Automated results, 31 December 2026
 
 Checked in Chrome on Windows, against the development server with a faked API. The four main screens are stored in [`../screenshots/`](../screenshots/) at 1536 and 390 px wide. They are full-page images, so long pages are taller than the window.
 
@@ -45,6 +45,35 @@ Checked in Chrome on Windows, against the development server with a faked API. T
 | Reduced motion | The spinner stands still. Without the setting, it spins. |
 
 The contrast, keyboard, zoom and high contrast checks used temporary scripts that are not stored. Their 26 states are those of `capture.mjs`, except `score-0` and `long-content`, plus the status change, deletion, loading, load error and missing review states.
+
+## Manual results, 2 January 2027
+
+The user tested in Chrome with the real frontend, backend, sessions and a throwaway PostgreSQL database. Google sign-in and the AI were simulated, so there were no paid calls. The user accepted the MVP and the visual identity.
+
+| Check | Result |
+| --- | --- |
+| 2.5 Sign-in page and header against the mockups | Pass |
+| 2.7 Google button | Pass |
+| 3.6 New review against the mockup | Pass |
+| 3.7 Score, including 0 and 100 | Pass |
+| 3.9 Running, error, saved and not-saved states, and retrying a failed save | Pass |
+| 4.5 List and opened review against the mockups | Pass |
+| 5.8 All four screens accepted | Pass |
+| 4.6 Status change messages | Partially verified: the change worked, but the clarity of the messages was not confirmed. |
+| 4.7 Deletion with the keyboard | Skipped: deletion worked, but the keyboard path and the focus afterwards were not checked by hand. |
+| 2.6 Header on phones | Skipped |
+| 2.8 Header with the keyboard | Skipped |
+| 3.8 Severity labels, also in greyscale | Skipped |
+| 5.9 Keyboard, 200% zoom and reduced motion | Skipped |
+| 5.10 Review of this README | Skipped |
+
+The user accepted the residual risk of the skipped checks. They are not passes. The automated results above cover parts of them, but don't replace a person's check.
+
+- **Save retry:** the backend log shows that one review failed to save twice. The database then contained that review, so a later retry worked.
+- **Separate accounts:** simulated user B could not see simulated user A's saved reviews. Two real Google accounts were not tested.
+- **Interruption:** the computer ran low on memory and the test frontend was stopped. SpecLint showed its connection error and kept the story. Testing continued after a restart.
+
+## Details
 
 ### Contrast
 
@@ -73,9 +102,11 @@ Chrome's red spell-check underline was turned off for the text box, because it i
 
 ### Observed and simulated
 
-- **Observed in Chrome:** layout, colors, focus, zoom, the messages for a status change, and a deletion with the keyboard.
-- **Simulated:** every API answer, including errors, the reduced motion setting and high contrast mode. No real sign-in, backend or AI call was used.
-- **Covered only by automated tests:** retrying a failed save.
+- **Observed in Chrome by scripts, 31 December:** layout, colors, focus, zoom, the messages for a status change, and a deletion with the keyboard.
+- **Simulated in those script runs:** every API answer, including errors, the reduced motion setting and high contrast mode.
+- **Observed by the user, 2 January:** the manual results above, with the real backend and database.
+- **Simulated in the manual run:** Google sign-in, the AI answers and the save failure.
+- **Never used:** real Google sign-in or a real AI call.
 
 ### Accepted in the plan
 
@@ -84,7 +115,7 @@ Chrome's red spell-check underline was turned off for the text box, because it i
 - "Recommendation" is followed by a colon.
 - New review shows a visible "Review result" heading.
 
-### Differences to review
+### Other differences, accepted on 2 January 2027
 
 - Geist is narrower than the lettering in the mockups, so lines break in other places.
 - The dark area on the left of the gradient reaches further, to keep text readable, and the gradient has no grain.
@@ -95,6 +126,7 @@ Chrome's red spell-check underline was turned off for the text box, because it i
 
 ### Remaining gaps
 
+- Seven manual checks were skipped or only partially verified. See the manual results.
 - There are no mobile mockups, so the phone layouts have nothing to be compared with.
 - On phones, Tab reaches the navigation before "Sign out", which is shown above it.
 - At 320 px, the breakdown and the saved reviews list scroll sideways inside their cards.
