@@ -35,7 +35,7 @@ Checked in Chrome on Windows, against the development server with a faked API. T
 
 | Check | Result |
 | --- | --- |
-| Tests, lint, build | Pass: 109 tests. See the unstable test under "Remaining gaps". |
+| Tests, lint, build | Pass: 109 tests. One of them was unstable then and was fixed on 2 January 2027, see "Fixed since then". |
 | Screenshot run | 54 of 54 pass. The breakdown fits at 390, 375 and 360 px. |
 | Mockups | All four main screens were compared side by side at 1536 × 1024. The differences are listed below. |
 | Contrast | No reading below the limit in 26 states at 1536, 1280, 768, 390 and 360 px. |
@@ -131,4 +131,7 @@ Chrome's red spell-check underline was turned off for the text box, because it i
 - On phones, Tab reaches the navigation before "Sign out", which is shown above it.
 - At 320 px, the breakdown and the saved reviews list scroll sideways inside their cards.
 - Only Chrome was checked. No screen reader was used.
-- The test "clears text typed before visiting saved reviews after sign-out" is unstable. It failed in 3 of 14 runs both before this change and after it. It is recorded as a separate change, `flaky-sign-out-test`.
+
+### Fixed since then
+
+- The test "clears text typed before visiting saved reviews after sign-out" was unstable. It failed in 3 of 14 runs both before this change and after it. It was fixed on 2 January 2027 in a separate change, `flaky-sign-out-test`, and then passed in 32 of 32 runs.

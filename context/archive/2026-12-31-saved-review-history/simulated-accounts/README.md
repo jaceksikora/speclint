@@ -16,7 +16,7 @@ You need Docker running, Google Chrome installed, and ports 8080, 5173, 9100 and
 1. Stand-ins:
 
    ```powershell
-   node context/changes/saved-review-history/simulated-accounts/fakes.mjs
+   node context/archive/2026-12-31-saved-review-history/simulated-accounts/fakes.mjs
    ```
 
 2. Backend, with a throwaway database:
@@ -43,7 +43,7 @@ You need Docker running, Google Chrome installed, and ports 8080, 5173, 9100 and
 
    ```powershell
    $dir = New-Item -ItemType Directory "$env:TEMP\speclint-accounts-$(Get-Random)"
-   Copy-Item context/changes/saved-review-history/simulated-accounts/run.mjs $dir
+   Copy-Item context/archive/2026-12-31-saved-review-history/simulated-accounts/run.mjs $dir
    cd $dir
    npm init -y
    npm install playwright-core@1.66.1
