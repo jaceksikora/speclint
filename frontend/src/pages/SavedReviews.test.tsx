@@ -307,6 +307,10 @@ test.each([
 
   expect(screen.queryByDisplayValue(STORY)).toBeNull()
   expect(screen.queryByText('Review AAAAAAAA')).toBeNull()
+  // The next sign-in starts on the sign-in page. During the redirect to it, the form would appear and go again.
+  if (account === null) {
+    await screen.findByRole('link', { name: 'Sign in with Google' })
+  }
   // The next user, or the same one after signing in again, starts with an empty form.
   account ??= 1
   void queryClient.invalidateQueries({ queryKey: ['current-user'] })
